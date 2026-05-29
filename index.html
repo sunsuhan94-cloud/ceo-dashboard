@@ -2,1404 +2,628 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>대표 업무추적 대시보드</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>오름컴퍼니 — 대표 운영 대시보드</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 <style>
-:root {
-  --bg: #f0f2f7;
-  --surface: #ffffff;
-  --ink: #1a2035;
-  --muted: #7a849a;
-  --line: #e2e8f2;
-  --purple: #7c4dbd;
-  --purple-lt: #ede8f9;
-  --orange: #e8954a;
-  --orange-lt: #fdf3e8;
-  --blue: #3f7fd4;
-  --blue-lt: #e8f0fb;
-  --green: #2fa876;
-  --green-lt: #e6f7f1;
-  --red: #d94444;
-  --red-lt: #fdeaea;
-  --yellow: #c49a0a;
-  --yellow-lt: #fdf6e3;
-  --shadow: 0 4px 16px rgba(20,30,60,.10);
-  --soft: 0 2px 8px rgba(20,30,60,.06);
-  --radius: 12px;
+:root{
+  --g0:#042D1F;--g1:#0E6E50;--g2:#1A9B72;--g3:#4DC59A;--g4:#AEECD6;--g5:#E6F9F3;
+  --blue:#3667A6;--blue-lt:#EBF1FA;
+  --violet:#6B4E9E;--violet-lt:#F0EBF8;
+  --red:#C0392B;--red-lt:#FDECEA;
+  --orange:#B7820C;--orange-lt:#FEF6E1;
+  --ink:#0D1F1A;--muted:#637068;--line:#DDE5E1;
+  --bg:#F2F6F4;--surface:#FFFFFF;
+  --shadow:0 2px 12px rgba(0,0,0,.08);--soft:0 1px 4px rgba(0,0,0,.05);
+  --radius:14px;--radius-sm:8px;
 }
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body { background: var(--bg); color: var(--ink); font-family: "Segoe UI","Apple SD Gothic Neo","Noto Sans KR",sans-serif; font-size: 14px; line-height: 1.55; }
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--ink);font-family:"Segoe UI","Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-size:14px;line-height:1.55;}
 
-/* TOP BAR */
-.topbar {
-  position: sticky; top: 0; z-index: 200;
-  background: var(--surface); border-bottom: 1px solid var(--line);
-  box-shadow: 0 1px 6px rgba(20,30,60,.08);
-  display: flex; align-items: center; gap: 10px;
-  height: 60px; padding: 0 20px;
-}
-.brand { display: flex; align-items: center; gap: 10px; margin-right: auto; }
-.brand-hex {
-  width: 36px; height: 36px; flex-shrink: 0;
-  background: linear-gradient(135deg,#7c4dbd,#b35aa0);
-  clip-path: polygon(25% 5%,75% 5%,100% 50%,75% 95%,25% 95%,0 50%);
-  display: grid; place-items: center; color: #fff; font-weight: 900; font-size: 15px;
-}
-.brand-text .name { font-size: 15px; font-weight: 700; }
-.brand-text .sub  { font-size: 10px; color: var(--muted); }
-.topbar-date { font-size: 11px; color: var(--muted); white-space: nowrap; }
+/* ── TOPBAR ── */
+.topbar{position:sticky;top:0;z-index:200;background:var(--g0);color:#fff;height:56px;display:flex;align-items:center;gap:16px;padding:0 24px;box-shadow:0 2px 8px rgba(0,0,0,.25);}
+.tb-logo{display:flex;align-items:center;gap:10px;}
+.tb-logo-mark{width:32px;height:32px;background:var(--g2);border-radius:8px;display:grid;place-items:center;font-weight:900;font-size:14px;color:#fff;}
+.tb-name{font-size:15px;font-weight:800;letter-spacing:-.3px;}
+.tb-sub{font-size:10px;opacity:.6;margin-top:1px;}
+.tb-sep{width:1px;height:24px;background:rgba(255,255,255,.15);}
+.tb-meta{font-size:12px;opacity:.7;}
+.tb-spacer{flex:1;}
+.tb-tag{background:rgba(255,255,255,.12);border-radius:20px;padding:4px 12px;font-size:11px;font-weight:700;display:flex;align-items:center;gap:6px;}
+.tb-tag .dot{width:7px;height:7px;border-radius:50%;}
 
-.btn {
-  border: none; border-radius: 8px; padding: 6px 14px;
-  font-size: 12px; font-weight: 700; cursor: pointer; transition: opacity .15s;
-  display: flex; align-items: center; gap: 5px; white-space: nowrap; flex-shrink: 0;
-}
-.btn:hover { opacity: .85; }
-.btn-primary   { background: var(--purple); color: #fff; }
-.btn-secondary { background: var(--purple-lt); color: var(--purple); }
-.btn-green     { background: var(--green); color: #fff; }
-.btn-orange    { background: var(--orange); color: #fff; }
+/* ── LAYOUT ── */
+.page{display:grid;grid-template-columns:1fr 340px;gap:16px;padding:16px 20px;max-width:1480px;margin:0 auto;}
+.col-main{display:flex;flex-direction:column;gap:14px;}
+.col-right{display:flex;flex-direction:column;gap:14px;}
 
-.key-chip {
-  display: flex; align-items: center; gap: 5px;
-  background: var(--yellow-lt); border: 1px solid #e8d47a;
-  border-radius: 20px; padding: 4px 10px; flex-shrink: 0;
-  font-size: 11px; font-weight: 700; color: var(--yellow);
-}
-.key-chip input {
-  border: none; background: transparent; font-size: 11px; font-weight: 700;
-  color: var(--yellow); width: 110px; outline: none; font-family: inherit;
-}
+/* ── METRIC STRIP ── */
+.metric-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+.mcard{background:var(--surface);border-radius:var(--radius);box-shadow:var(--soft);padding:16px 18px;display:flex;flex-direction:column;gap:4px;position:relative;overflow:hidden;}
+.mcard::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;border-radius:4px 0 0 4px;}
+.mcard.green::before{background:var(--g1);}
+.mcard.blue::before{background:var(--blue);}
+.mcard.violet::before{background:var(--violet);}
+.mcard.orange::before{background:var(--orange);}
+.mcard-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);}
+.mcard-val{font-size:28px;font-weight:800;line-height:1;color:var(--ink);}
+.mcard-val small{font-size:14px;font-weight:600;margin-left:2px;color:var(--muted);}
+.mcard-sub{font-size:11px;color:var(--muted);}
+.mcard-delta{font-size:11px;font-weight:700;margin-top:4px;}
+.delta-up{color:var(--g1);}.delta-dn{color:var(--red);}
 
-/* LAYOUT: 3 columns */
-.layout {
-  display: grid;
-  grid-template-columns: 1fr 300px;
-  grid-template-rows: auto;
-  gap: 16px;
-  padding: 16px 20px;
-  max-width: 1440px;
-  margin: 0 auto;
-}
-.col-main  { display: flex; flex-direction: column; gap: 14px; }
-.col-right { display: flex; flex-direction: column; gap: 14px; }
+/* ── CARD ── */
+.card{background:var(--surface);border-radius:var(--radius);box-shadow:var(--soft);overflow:hidden;}
+.card-head{padding:13px 16px 10px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.card-title{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);display:flex;align-items:center;gap:6px;}
+.card-body{padding:14px 16px;}
 
-/* METRIC ROW */
-.metrics { display: grid; grid-template-columns: repeat(5,1fr); gap: 10px; }
-.metric {
-  background: var(--surface); border-radius: var(--radius); box-shadow: var(--soft);
-  padding: 14px 12px; display: flex; flex-direction: column; gap: 2px;
-}
-.metric-val   { font-size: 26px; font-weight: 800; line-height: 1; }
-.metric-label { font-size: 10px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .5px; }
-.metric-sub   { font-size: 10px; color: var(--muted); }
-.m-purple .metric-val { color: var(--purple); }
-.m-orange .metric-val { color: var(--orange); }
-.m-red    .metric-val { color: var(--red); }
-.m-yellow .metric-val { color: var(--yellow); }
-.m-green  .metric-val { color: var(--green); }
+/* ── CHART TABS ── */
+.chart-tabs{display:flex;gap:4px;}
+.chart-tab{font-size:11px;font-weight:700;padding:4px 12px;border-radius:20px;border:none;background:var(--bg);color:var(--muted);cursor:pointer;transition:all .15s;}
+.chart-tab.active{background:var(--g1);color:#fff;}
 
-/* CARD */
-.card { background: var(--surface); border-radius: var(--radius); box-shadow: var(--soft); overflow: hidden; }
-.card-head {
-  padding: 11px 14px 9px; border-bottom: 1px solid var(--line);
-  font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--muted);
-  display: flex; align-items: center; justify-content: space-between; gap: 8px;
-}
-.card-head-left { display: flex; align-items: center; gap: 8px; }
-.card-body { padding: 12px 14px; }
+/* ── CHART WRAPPER ── */
+.chart-wrap{position:relative;height:220px;}
 
-/* TASK TABLE */
-.task-table { width: 100%; border-collapse: collapse; }
-.task-table th { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .3px; color: var(--muted); padding: 8px 9px 6px; text-align: left; border-bottom: 1px solid var(--line); }
-.task-table td { padding: 8px 9px; border-bottom: 1px solid var(--line); vertical-align: middle; font-size: 12px; }
-.task-table tr:last-child td { border-bottom: none; }
-.task-table tr:hover td { background: #f8f9fd; }
-.task-name { font-weight: 600; font-size: 13px; }
+/* ── TEAM GRID ── */
+.team-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.tcard{border:1.5px solid var(--line);border-radius:var(--radius-sm);padding:14px;cursor:pointer;transition:all .15s;position:relative;overflow:hidden;}
+.tcard:hover{border-color:var(--g2);box-shadow:var(--shadow);}
+.tcard-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:10px;}
+.tcard-avatar{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:14px;flex-shrink:0;}
+.tcard-info{flex:1;min-width:0;}
+.tcard-name{font-size:13px;font-weight:800;line-height:1.2;}
+.tcard-role{font-size:10px;color:var(--muted);margin-top:1px;}
+.tcard-task{font-size:12px;font-weight:600;line-height:1.4;margin-bottom:4px;}
+.tcard-sub{font-size:11px;color:var(--muted);margin-bottom:10px;}
+.prog-row{display:flex;align-items:center;gap:8px;}
+.prog-bar{flex:1;height:6px;background:var(--line);border-radius:10px;overflow:hidden;}
+.prog-fill{height:100%;border-radius:10px;transition:width .5s;}
+.prog-pct{font-size:11px;font-weight:700;color:var(--muted);min-width:28px;text-align:right;}
+.tcard-foot{display:flex;align-items:center;justify-content:space-between;margin-top:8px;}
+.status-tag{font-size:10px;font-weight:700;padding:2px 8px;border-radius:12px;}
+.s-prog  {background:var(--blue-lt);color:var(--blue);}
+.s-review{background:var(--violet-lt);color:var(--violet);}
+.s-done  {background:var(--g5);color:var(--g1);}
+.s-late  {background:var(--red-lt);color:var(--red);}
+.tcard-due{font-size:10px;color:var(--muted);}
+.tcard-late-stripe{position:absolute;top:0;right:0;width:0;height:0;border-style:solid;border-width:0 28px 28px 0;border-color:transparent var(--red) transparent transparent;}
 
-.tag { display: inline-block; font-size: 10px; font-weight: 700; border-radius: 5px; padding: 2px 7px; white-space: nowrap; }
-.tag-red    { background: var(--red-lt);    color: var(--red); }
-.tag-yellow { background: var(--yellow-lt); color: var(--yellow); }
-.tag-green  { background: var(--green-lt);  color: var(--green); }
-.tag-blue   { background: var(--blue-lt);   color: var(--blue); }
-.tag-purple { background: var(--purple-lt); color: var(--purple); }
-.tag-gray   { background: #f0f2f7;          color: var(--muted); }
+/* ── KPI CARDS ── */
+.kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.kcard{background:var(--surface);border:1.5px solid var(--line);border-radius:var(--radius-sm);padding:12px;display:flex;flex-direction:column;gap:2px;}
+.kcard-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);}
+.kcard-val{font-size:22px;font-weight:800;line-height:1;display:flex;align-items:baseline;gap:4px;}
+.kcard-unit{font-size:13px;font-weight:600;color:var(--muted);}
+.kcard-delta{font-size:11px;font-weight:700;margin-top:2px;}
+.spark{display:block;margin-top:6px;}
 
-.progress-bar  { width: 60px; height: 5px; background: var(--line); border-radius: 10px; overflow: hidden; display: inline-block; vertical-align: middle; }
-.progress-fill { height: 100%; border-radius: 10px; }
+/* ── WINS ── */
+.win-item{padding:10px 0;border-bottom:1px solid var(--line);display:flex;gap:10px;}
+.win-item:last-child{border-bottom:none;}
+.win-icon{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;font-size:16px;flex-shrink:0;}
+.wi-pos   {background:#FFF8E1;}.wi-info{background:var(--blue-lt);}.wi-violet{background:var(--violet-lt);}
+.win-body{flex:1;min-width:0;}
+.win-title{font-size:12px;font-weight:700;line-height:1.3;}
+.win-desc{font-size:11px;color:var(--muted);line-height:1.5;margin-top:2px;}
+.win-meta{display:flex;align-items:center;gap:8px;margin-top:4px;flex-wrap:wrap;}
+.win-tag{font-size:10px;background:var(--bg);padding:1px 7px;border-radius:10px;color:var(--muted);font-weight:600;}
+.win-impact{font-size:11px;font-weight:800;color:var(--g1);}
 
 /* ── CALENDAR ── */
-.cal-nav { display: flex; align-items: center; gap: 8px; }
-.cal-nav button { background: var(--bg); border: none; border-radius: 6px; padding: 3px 8px; cursor: pointer; font-size: 13px; color: var(--muted); }
-.cal-nav button:hover { background: var(--line); }
-.cal-title { font-size: 13px; font-weight: 700; color: var(--ink); min-width: 120px; text-align: center; }
+.cal-nav{display:flex;align-items:center;gap:6px;}
+.cal-nav-btn{background:var(--bg);border:none;border-radius:6px;width:26px;height:26px;cursor:pointer;color:var(--muted);font-size:14px;display:grid;place-items:center;}
+.cal-nav-btn:hover{background:var(--line);}
+.cal-month-label{font-size:12px;font-weight:700;color:var(--ink);min-width:80px;text-align:center;}
+.cal-grid7{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:10px;}
+.cal-dh{text-align:center;font-size:10px;font-weight:700;color:var(--muted);padding:3px 0;}
+.cal-cell{min-height:58px;background:var(--bg);border-radius:6px;padding:4px;position:relative;font-size:10px;}
+.cal-cell.today{background:var(--g5);outline:2px solid var(--g1);}
+.cal-cell.other{opacity:.35;}
+.cal-dn{font-size:10px;font-weight:700;margin-bottom:2px;}
+.cal-ev{font-size:9px;border-radius:3px;padding:1px 3px;margin-bottom:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4;}
+.ev-work{background:var(--blue-lt);color:var(--blue);}
+.ev-personal{background:var(--g5);color:var(--g1);}
+.cal-more{font-size:9px;color:var(--muted);}
 
-.cal-grid {
-  display: grid; grid-template-columns: repeat(7,1fr);
-  gap: 4px; margin-top: 10px;
-}
-.cal-day-head {
-  text-align: center; font-size: 10px; font-weight: 700;
-  text-transform: uppercase; color: var(--muted); padding: 4px 0;
-}
-.cal-cell {
-  min-height: 72px; background: var(--bg); border-radius: 7px;
-  padding: 5px; cursor: pointer; transition: background .12s; position: relative;
-}
-.cal-cell:hover { background: var(--purple-lt); }
-.cal-cell.today { background: var(--purple-lt); outline: 2px solid var(--purple); }
-.cal-cell.other-month .cal-num { color: var(--line); }
-.cal-num { font-size: 11px; font-weight: 700; margin-bottom: 3px; }
-.cal-event {
-  font-size: 10px; line-height: 1.3; border-radius: 4px;
-  padding: 1px 4px; margin-bottom: 2px; cursor: pointer;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
-.cal-event.ev-task    { background: var(--blue-lt); color: var(--blue); }
-.cal-event.ev-delay   { background: var(--red-lt);  color: var(--red); }
-.cal-event.ev-custom  { background: var(--green-lt);color: var(--green); }
-.cal-event.ev-meeting { background: var(--purple-lt);color: var(--purple); }
-.cal-add-btn {
-  position: absolute; bottom: 3px; right: 3px;
-  background: var(--purple); color: #fff; border: none; border-radius: 4px;
-  width: 16px; height: 16px; font-size: 12px; cursor: pointer;
-  display: none; place-items: center; line-height: 1;
-}
-.cal-cell:hover .cal-add-btn { display: grid; }
+/* ── DECISION BOX ── */
+.decision-box{background:var(--red-lt);border:1.5px solid #F5C6C2;border-radius:var(--radius-sm);padding:12px;display:flex;gap:10px;}
+.db-icon{font-size:20px;flex-shrink:0;}
+.db-title{font-size:12px;font-weight:800;color:var(--red);margin-bottom:3px;}
+.db-body{font-size:12px;color:var(--ink);line-height:1.55;}
+.db-meta{font-size:10px;color:var(--muted);margin-top:4px;}
 
-/* MINI EVENT FORM */
-.event-form-bar {
-  display: none; align-items: center; gap: 8px;
-  background: var(--surface); border: 1px solid var(--purple); border-radius: 8px;
-  padding: 8px 12px; margin-top: 8px;
-}
-.event-form-bar.show { display: flex; }
-.event-form-bar input, .event-form-bar select {
-  border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px;
-  font-size: 12px; font-family: inherit; outline: none; color: var(--ink);
-}
-.event-form-bar input:focus, .event-form-bar select:focus { border-color: var(--purple); }
+/* ── MODAL ── */
+.overlay{display:none;position:fixed;inset:0;z-index:500;background:rgba(5,20,14,.5);backdrop-filter:blur(3px);}
+.overlay.open{display:flex;align-items:center;justify-content:center;padding:24px;}
+.modal{background:var(--surface);border-radius:16px;box-shadow:0 8px 40px rgba(0,0,0,.2);width:100%;max-width:520px;animation:mIn .2s ease;}
+@keyframes mIn{from{transform:translateY(-16px) scale(.97);opacity:0}to{transform:none;opacity:1}}
+.modal-hd{padding:20px 22px 16px;border-bottom:1px solid var(--line);display:flex;align-items:flex-start;justify-content:space-between;gap:12px;}
+.modal-avatar{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:900;font-size:18px;flex-shrink:0;}
+.modal-name{font-size:16px;font-weight:800;}
+.modal-role{font-size:12px;color:var(--muted);}
+.modal-close{background:var(--bg);border:none;border-radius:8px;width:30px;height:30px;cursor:pointer;font-size:16px;color:var(--muted);display:grid;place-items:center;}
+.modal-body{padding:18px 22px;display:flex;flex-direction:column;gap:14px;}
+.modal-task{font-size:15px;font-weight:800;line-height:1.3;}
+.modal-sub{font-size:12px;color:var(--muted);}
+.modal-detail{font-size:13px;line-height:1.65;color:var(--ink);}
+.steps{display:flex;flex-direction:column;gap:6px;}
+.step{display:flex;align-items:center;gap:8px;font-size:12px;}
+.step-circle{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;flex-shrink:0;font-size:11px;font-weight:700;}
+.step.done .step-circle{background:var(--g1);border-color:var(--g1);color:#fff;}
+.step.cur  .step-circle{background:var(--blue);border-color:var(--blue);color:#fff;}
+.step.todo .step-circle{color:transparent;}
+.step-line{flex:1;height:1px;background:var(--line);margin-left:2px;}
+.modal-meta-row{display:flex;gap:12px;flex-wrap:wrap;}
+.modal-meta-item{font-size:11px;color:var(--muted);display:flex;flex-direction:column;gap:2px;}
+.modal-meta-item strong{font-size:13px;color:var(--ink);font-weight:700;}
+.modal-prog-row{display:flex;align-items:center;gap:10px;}
+.modal-prog-bar{flex:1;height:8px;background:var(--line);border-radius:10px;overflow:hidden;}
+.modal-prog-fill{height:100%;border-radius:10px;}
+.modal-prog-pct{font-size:13px;font-weight:800;}
 
-/* ── NEWS ── */
-.news-item {
-  padding: 10px 0; border-bottom: 1px solid var(--line);
-  display: flex; flex-direction: column; gap: 3px;
-}
-.news-item:last-child { border-bottom: none; }
-.news-title {
-  font-size: 12px; font-weight: 700; color: var(--ink);
-  text-decoration: none; line-height: 1.4;
-}
-.news-title:hover { color: var(--purple); }
-.news-meta { font-size: 10px; color: var(--muted); display: flex; gap: 8px; }
-.news-desc { font-size: 11px; color: var(--muted); line-height: 1.5; }
+/* PRIORITY */
+.pri{font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px;}
+.pri-high{background:var(--red-lt);color:var(--red);}
+.pri-mid {background:var(--orange-lt);color:var(--orange);}
 
-.news-loading { text-align: center; padding: 20px; color: var(--muted); font-size: 12px; }
-.news-error   { text-align: center; padding: 16px; color: var(--red); font-size: 12px; }
-
-.news-src-tabs { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 10px; }
-.news-src-tab {
-  font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 12px;
-  border: 1px solid var(--line); background: var(--bg); color: var(--muted);
-  cursor: pointer; transition: all .12s;
-}
-.news-src-tab.active { background: var(--purple); color: #fff; border-color: var(--purple); }
-
-/* SIDEBAR */
-.briefing-body { font-size: 12px; line-height: 1.75; white-space: pre-wrap; }
-.decision-item { padding: 7px 0; border-bottom: 1px solid var(--line); display: flex; gap: 8px; align-items: flex-start; }
-.decision-item:last-child { border-bottom: none; }
-.decision-dot  { width: 7px; height: 7px; border-radius: 50%; background: var(--red); margin-top: 5px; flex-shrink: 0; }
-.risk-item { padding: 7px 10px; border-radius: 7px; margin-bottom: 6px; font-size: 12px; }
-.risk-item:last-child { margin-bottom: 0; }
-.risk-high   { background: var(--red-lt);    border-left: 3px solid var(--red); }
-.risk-medium { background: var(--yellow-lt); border-left: 3px solid var(--yellow); }
-.risk-low    { background: var(--blue-lt);   border-left: 3px solid var(--blue); }
-.risk-label  { font-size: 10px; font-weight: 700; text-transform: uppercase; margin-bottom: 2px; }
-
-.person-row { padding: 8px 0; border-bottom: 1px solid var(--line); }
-.person-row:last-child { border-bottom: none; }
-.person-name { font-size: 13px; font-weight: 700; }
-.person-meta { font-size: 11px; color: var(--muted); display: flex; gap: 10px; margin-top: 2px; }
-.person-bar-wrap { display: flex; align-items: center; gap: 7px; margin-top: 4px; }
-.person-bar  { flex: 1; height: 5px; background: var(--line); border-radius: 10px; overflow: hidden; }
-.person-fill { height: 100%; border-radius: 10px; }
-.person-pct  { font-size: 11px; font-weight: 700; color: var(--muted); min-width: 28px; text-align: right; }
-
-.empty-state { text-align: center; padding: 40px 16px; color: var(--muted); }
-.empty-state .icon { font-size: 40px; margin-bottom: 10px; }
-
-/* confirm badge */
-.confirm-badge { background: var(--orange-lt); color: var(--orange); font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 4px; }
-.src-badge { font-size: 10px; font-weight: 600; padding: 1px 5px; border-radius: 4px; background: #f0f2f7; color: var(--muted); }
-
-/* ─────────────────────────────────────────
-   INPUT MODAL
-───────────────────────────────────────── */
-.overlay {
-  display: none; position: fixed; inset: 0; z-index: 400;
-  background: rgba(10,15,40,.45); backdrop-filter: blur(2px);
-}
-.overlay.open { display: flex; align-items: flex-start; justify-content: center; padding: 32px 16px; overflow-y: auto; }
-
-.modal {
-  background: var(--surface); border-radius: 16px; box-shadow: var(--shadow);
-  width: 100%; max-width: 760px; animation: slideIn .2s ease;
-}
-@keyframes slideIn { from { transform: translateY(-20px); opacity: 0; } to { transform: none; opacity: 1; } }
-
-.modal-head {
-  background: linear-gradient(135deg,#7c4dbd,#b35aa0);
-  color: #fff; padding: 18px 22px;
-  display: flex; align-items: center; justify-content: space-between;
-}
-.modal-head h2 { font-size: 17px; font-weight: 800; }
-.modal-head p  { font-size: 11px; opacity: .85; margin-top: 2px; }
-.modal-close { background: rgba(255,255,255,.2); border: none; border-radius: 8px; color: #fff; font-size: 17px; width: 30px; height: 30px; cursor: pointer; display: grid; place-items: center; }
-.modal-close:hover { background: rgba(255,255,255,.35); }
-
-.modal-body { padding: 20px 22px; display: flex; flex-direction: column; gap: 14px; }
-.input-section { display: flex; flex-direction: column; gap: 5px; }
-.input-section label { font-size: 12px; font-weight: 700; color: var(--ink); display: flex; align-items: center; gap: 5px; }
-.input-section label .hint { font-size: 11px; color: var(--muted); font-weight: 400; }
-.input-section textarea, .input-section input[type=text] {
-  width: 100%; border: 1.5px solid var(--line); border-radius: 8px;
-  padding: 9px 11px; font-size: 13px; font-family: inherit; color: var(--ink);
-  resize: vertical; outline: none; transition: border-color .15s; background: #fafbfd;
-}
-.input-section textarea:focus, .input-section input[type=text]:focus { border-color: var(--purple); background: #fff; }
-.input-section textarea { min-height: 80px; }
-.input-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-
-.modal-foot { padding: 14px 22px; background: var(--bg); border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; }
-.modal-foot-hint { font-size: 11px; color: var(--muted); }
-
-/* EMAIL MODAL */
-.email-modal-body { padding: 20px 22px; display: flex; flex-direction: column; gap: 12px; }
-.email-modal-body label { font-size: 12px; font-weight: 700; margin-bottom: 3px; display: block; }
-.email-modal-body input, .email-modal-body select {
-  width: 100%; border: 1.5px solid var(--line); border-radius: 8px;
-  padding: 8px 11px; font-size: 13px; font-family: inherit; outline: none;
-}
-.email-modal-body input:focus, .email-modal-body select:focus { border-color: var(--purple); }
-.email-preview {
-  background: var(--bg); border-radius: 8px; padding: 12px;
-  font-size: 12px; line-height: 1.6; max-height: 200px; overflow-y: auto;
-  border: 1px solid var(--line);
-}
-
-/* LOADER */
-.loader-overlay {
-  display: none; position: fixed; inset: 0; z-index: 500;
-  background: rgba(10,15,40,.5); backdrop-filter: blur(3px);
-  flex-direction: column; align-items: center; justify-content: center; gap: 16px; color: #fff;
-}
-.loader-overlay.show { display: flex; }
-.spinner { width: 44px; height: 44px; border: 4px solid rgba(255,255,255,.2); border-top-color: var(--purple); border-radius: 50%; animation: spin .8s linear infinite; }
-@keyframes spin { to { transform: rotate(360deg); } }
-.loader-steps { display: flex; flex-direction: column; gap: 5px; font-size: 12px; opacity: .9; text-align: center; }
-.loader-step.done    { color: #7dffb3; }
-.loader-step.active  { color: #fff; font-weight: 700; }
-.loader-step.pending { opacity: .35; }
-
-@media (max-width: 960px) {
-  .layout { grid-template-columns: 1fr; }
-  .metrics { grid-template-columns: repeat(3,1fr); }
-  .input-grid2 { grid-template-columns: 1fr; }
-}
+@media(max-width:1000px){.page{grid-template-columns:1fr;}.team-grid,.kpi-grid,.metric-strip{grid-template-columns:1fr 1fr;}}
+@media(max-width:600px){.metric-strip,.team-grid,.kpi-grid{grid-template-columns:1fr;}}
 </style>
 </head>
 <body>
 
+<!-- DATA -->
+<script>
+(function(){
+  const revenueMonthly=[
+    {m:"6월",y:2025,actual:6.2,target:6.0},{m:"7월",y:2025,actual:6.8,target:6.5},
+    {m:"8월",y:2025,actual:6.4,target:6.8},{m:"9월",y:2025,actual:7.1,target:7.0},
+    {m:"10월",y:2025,actual:7.6,target:7.4},{m:"11월",y:2025,actual:8.0,target:7.8},
+    {m:"12월",y:2025,actual:9.4,target:8.6},{m:"1월",y:2026,actual:7.2,target:7.6},
+    {m:"2월",y:2026,actual:7.5,target:7.7},{m:"3월",y:2026,actual:7.9,target:8.0},
+    {m:"4월",y:2026,actual:8.1,target:8.4},{m:"5월",y:2026,actual:8.42,target:9.2},
+  ];
+  const revenueQuarterly=[
+    {m:"2Q'25",actual:19.4,target:19.3},{m:"3Q'25",actual:22.8,target:23.2},
+    {m:"4Q'25",actual:25.0,target:23.8},{m:"1Q'26",actual:23.5,target:24.1},
+  ];
+  const revenueYearly=[
+    {m:"2023",actual:62.0,target:60.0},{m:"2024",actual:74.5,target:72.0},
+    {m:"2025",actual:90.8,target:88.0},{m:"2026E",actual:51.6,target:108.0},
+  ];
+  const team=[
+    {id:1,name:"김서연",role:"영업본부장",color:"#0E6E50",task:"엔터프라이즈 신규 3사 계약 클로징",sub:"삼정·대한물산·KH네트웍스 대상 최종 협상",progress:82,status:"prog",due:"2026-06-05",dueLabel:"6월 5일",priority:"높음",detail:"분기 매출 목표의 40%를 차지하는 핵심 딜. 삼정은 계약서 검토 단계, 대한물산은 가격 합의 완료, KH네트웍스는 의사결정 대기 중.",steps:[{t:"초기 제안 및 데모",done:true},{t:"가격·범위 협상",done:true},{t:"법무 계약서 검토",done:false,cur:true},{t:"최종 서명",done:false}],updated:"2일 전"},
+    {id:2,name:"이준호",role:"마케팅팀장",color:"#3667A6",task:"2분기 브랜드 캠페인 'NEXT' 론칭",sub:"디지털 광고 + 오프라인 팝업 통합 집행",progress:64,status:"prog",due:"2026-06-12",dueLabel:"6월 12일",priority:"중간",detail:"퍼포먼스 광고 소재 A/B 테스트 진행 중. 팝업 공간 계약 완료, 인플루언서 12명 섭외 확정.",steps:[{t:"캠페인 컨셉 확정",done:true},{t:"크리에이티브 제작",done:true},{t:"매체 집행 및 최적화",done:false,cur:true},{t:"성과 리포트",done:false}],updated:"어제"},
+    {id:3,name:"박지민",role:"개발팀장",color:"#6B4E9E",task:"신규 SaaS 제품 v2.0 출시",sub:"결제 모듈 안정화 및 보안 점검",progress:91,status:"review",due:"2026-05-30",dueLabel:"5월 30일",priority:"높음",detail:"기능 개발 완료, 현재 QA 최종 단계. 외부 보안 감사 통과, 부하 테스트 1건 재검토 필요.",steps:[{t:"기능 개발",done:true},{t:"내부 QA",done:true},{t:"보안 감사",done:true},{t:"최종 검수·배포",done:false,cur:true}],updated:"3시간 전"},
+    {id:4,name:"최유진",role:"디자인팀장",color:"#B5562E",task:"전사 브랜드 리뉴얼 가이드 확정",sub:"로고·컬러·타이포 시스템 정비",progress:100,status:"done",due:"2026-05-22",dueLabel:"5월 22일",priority:"중간",detail:"리브랜딩 가이드라인 V1 완성 및 전 부서 배포 완료. 적용 사례집 제작 진행 예정.",steps:[{t:"리서치·무드보드",done:true},{t:"디자인 시스템 설계",done:true},{t:"가이드 문서화",done:true},{t:"전사 배포",done:true}],updated:"1주 전"},
+    {id:5,name:"정민석",role:"운영팀장",color:"#B7820C",task:"물류 자동화 시스템 도입",sub:"3PL 파트너 전환 및 WMS 연동",progress:38,status:"late",due:"2026-05-25",dueLabel:"5월 25일",priority:"높음",detail:"WMS 연동 일정 2주 지연. 파트너사 API 이슈로 인한 지체, 대체 벤더 검토 중. 대표 의사결정 필요.",steps:[{t:"벤더 선정",done:true},{t:"계약·온보딩",done:true},{t:"시스템 연동",done:false,cur:true},{t:"파일럿 운영",done:false}],updated:"5일 전"},
+    {id:6,name:"한도윤",role:"재무팀장",color:"#1B8A5A",task:"시리즈 B 투자 자료 준비",sub:"IR 덱 및 실사 자료 패키지",progress:55,status:"prog",due:"2026-06-20",dueLabel:"6월 20일",priority:"높음",detail:"IR 덱 초안 완성, 재무 모델 검토 중. VC 3곳과 1차 미팅 일정 조율 완료.",steps:[{t:"재무 실적 정리",done:true},{t:"IR 덱 작성",done:false,cur:true},{t:"데이터룸 구축",done:false},{t:"투자자 미팅",done:false}],updated:"어제"},
+  ];
+  const kpis=[
+    {label:"신규 계약",val:"12",unit:"건",delta:"+4",up:true,spark:[5,6,7,8,9,8,10,12]},
+    {label:"고객 만족도 (NPS)",val:"62",unit:"",delta:"+8",up:true,spark:[48,50,52,55,54,58,60,62]},
+    {label:"재계약률",val:"88",unit:"%",delta:"+3%p",up:true,spark:[82,83,85,84,86,87,87,88]},
+    {label:"신규 리드",val:"340",unit:"",delta:"−6%",up:false,spark:[380,360,370,355,350,345,360,340]},
+  ];
+  const wins=[
+    {icon:"🏆",tone:"pos",t:"대한물산 연간 계약 체결",d:"3년 장기 공급 계약. 영업본부 주도, 경쟁 PT에서 2개사 제치고 수주.",meta:["영업본부","5월 18일 완료"],impact:"+14.2억",impactLabel:"연 계약금액"},
+    {icon:"🚀",tone:"info",t:"브랜드 리뉴얼 전사 적용 완료",d:"신규 CI/BI 시스템 모든 채널 배포. 웹·앱·오프라인 일괄 전환.",meta:["디자인팀","5월 22일 완료"],impact:"100%",impactLabel:"적용 완료율"},
+    {icon:"📈",tone:"violet",t:"유료 전환율 개선 프로젝트",d:"온보딩 플로우 개편으로 무료→유료 전환율 상승. 마케팅·개발 협업.",meta:["그로스팀","5월 10일 완료"],impact:"+2.4%p",impactLabel:"전환율 개선"},
+  ];
+  const events=[
+    {date:"2026-05-04",time:"10:00",title:"주간 경영 회의",desc:"전 부서 리더 주간 리뷰",type:"work"},
+    {date:"2026-05-06",time:"19:00",title:"가족 저녁 식사",desc:"어머님 생신",type:"personal"},
+    {date:"2026-05-08",time:"14:00",title:"영업 파이프라인 리뷰",desc:"김서연 본부장",type:"work"},
+    {date:"2026-05-08",time:"07:00",title:"PT / 운동",desc:"강남 센터",type:"personal"},
+    {date:"2026-05-12",time:"09:30",title:"이사회",desc:"1분기 실적 보고 · 안건 4건",type:"work"},
+    {date:"2026-05-13",time:"13:00",title:"VC 1차 미팅",desc:"블루런 파트너스",type:"work"},
+    {date:"2026-05-14",time:"18:30",title:"골프 라운딩",desc:"거래처 대표 동반",type:"personal"},
+    {date:"2026-05-18",time:"11:00",title:"대한물산 계약 서명식",desc:"본사 방문",type:"work"},
+    {date:"2026-05-19",time:"15:00",title:"신제품 v2.0 데모",desc:"박지민 팀장 시연",type:"work"},
+    {date:"2026-05-20",time:"08:00",title:"건강검진",desc:"연 정기검진 · 오전 반차",type:"personal"},
+    {date:"2026-05-22",time:"16:00",title:"브랜드 리뉴얼 발표",desc:"전사 타운홀",type:"work"},
+    {date:"2026-05-25",time:"10:00",title:"물류 시스템 점검 회의",desc:"정민석 팀장 · 지연 안건",type:"work"},
+    {date:"2026-05-27",time:"12:00",title:"멘토 점심",desc:"선배 대표님",type:"personal"},
+    {date:"2026-05-28",time:"14:00",title:"채용 임원 면접",desc:"CTO 후보 2명",type:"work"},
+    {date:"2026-05-29",time:"09:00",title:"주간 경영 회의",desc:"전 부서 리더 주간 리뷰",type:"work"},
+    {date:"2026-05-29",time:"16:00",title:"투자자 후속 미팅",desc:"한도윤 팀장 동석",type:"work"},
+    {date:"2026-05-29",time:"20:00",title:"동창 모임",desc:"분기 정기 모임",type:"personal"},
+    {date:"2026-05-30",time:"11:00",title:"신제품 v2.0 출시",desc:"공식 런칭",type:"work"},
+    {date:"2026-06-02",time:"10:00",title:"주간 경영 회의",desc:"전 부서 리더",type:"work"},
+    {date:"2026-06-05",time:"15:00",title:"엔터프라이즈 계약 클로징",desc:"삼정·KH네트웍스",type:"work"},
+  ];
+  window.DATA={company:"오름컴퍼니",today:"2026-05-29",
+    revenue:{monthly:revenueMonthly,quarterly:revenueQuarterly,yearly:revenueYearly,
+      current:8.42,target:9.2,ytd:39.12,ytdTarget:41.7,yoy:18.4},
+    team,kpis,wins,events};
+})();
+</script>
+
 <!-- TOP BAR -->
 <div class="topbar">
-  <div class="brand">
-    <div class="brand-hex">DB</div>
-    <div class="brand-text">
-      <div class="name">대표 업무추적 대시보드</div>
-      <div class="sub">흩어진 지시와 보고를 한눈에</div>
+  <div class="tb-logo">
+    <div class="tb-logo-mark">오</div>
+    <div>
+      <div class="tb-name" id="tbCompany"></div>
+      <div class="tb-sub">대표 운영 대시보드</div>
     </div>
   </div>
-  <div class="topbar-date" id="topbarDate"></div>
-  <div class="key-chip" title="Claude API 키">
-    🔑 <input type="password" id="apiKeyInput" placeholder="API Key (sk-ant-...)" autocomplete="off">
-  </div>
-  <button class="btn btn-secondary" onclick="openInput()">✏️ 지시·보고 입력</button>
-  <button class="btn btn-orange"    onclick="openEmailModal()">📧 뉴스 메일 설정</button>
-  <button class="btn" style="background:#1a2035;color:#fff;" onclick="exportShareHTML()">🔗 공유 HTML 생성</button>
-  <button class="btn btn-primary"   onclick="processAll()">⚡ AI 분석 실행</button>
+  <div class="tb-sep"></div>
+  <div class="tb-meta" id="tbDate"></div>
+  <div class="tb-spacer"></div>
+  <div class="tb-tag"><span class="dot" style="background:#F5C542"></span> 이번 달 목표 달성률 <strong id="tbAchieve" style="color:#F5C542;margin-left:2px;"></strong></div>
+  <div class="tb-tag" style="background:rgba(255,255,255,.08)">YoY <strong id="tbYoy" style="color:#4DC59A;margin-left:2px;"></strong></div>
 </div>
 
-<!-- MAIN LAYOUT -->
-<div class="layout">
+<!-- MAIN PAGE -->
+<div class="page">
 
-  <!-- LEFT: MAIN -->
+  <!-- ══ LEFT MAIN ══ -->
   <div class="col-main">
 
-    <!-- METRICS -->
-    <div class="metrics">
-      <div class="metric m-purple"><div class="metric-val" id="m-total">—</div><div class="metric-label">전체 업무</div><div class="metric-sub">등록된 업무 수</div></div>
-      <div class="metric m-orange"><div class="metric-val" id="m-prog">—</div> <div class="metric-label">진행 중</div>  <div class="metric-sub">현재 진행</div></div>
-      <div class="metric m-red">   <div class="metric-val" id="m-delay">—</div><div class="metric-label">지연</div>      <div class="metric-sub">마감 초과</div></div>
-      <div class="metric m-yellow"><div class="metric-val" id="m-confirm">—</div><div class="metric-label">확인 필요</div><div class="metric-sub">누락 항목</div></div>
-      <div class="metric m-green"> <div class="metric-val" id="m-done">—</div> <div class="metric-label">완료</div>     <div class="metric-sub">이번 주</div></div>
+    <!-- METRIC STRIP -->
+    <div class="metric-strip">
+      <div class="mcard green">
+        <div class="mcard-label">이번 달 매출</div>
+        <div class="mcard-val" id="mc-cur"></div>
+        <div class="mcard-sub">목표 <span id="mc-tgt"></span>억</div>
+        <div class="mcard-delta" id="mc-gap"></div>
+      </div>
+      <div class="mcard blue">
+        <div class="mcard-label">YTD 누적 매출</div>
+        <div class="mcard-val" id="mc-ytd"></div>
+        <div class="mcard-sub">목표 <span id="mc-ytdtgt"></span>억</div>
+        <div class="mcard-delta" id="mc-ytdgap"></div>
+      </div>
+      <div class="mcard violet">
+        <div class="mcard-label">전년 동월 대비</div>
+        <div class="mcard-val"><span id="mc-yoy"></span><small>%</small></div>
+        <div class="mcard-sub">매출 성장률</div>
+        <div class="mcard-delta delta-up">▲ 성장세 지속</div>
+      </div>
+      <div class="mcard orange">
+        <div class="mcard-label">목표 달성률</div>
+        <div class="mcard-val"><span id="mc-ach"></span><small>%</small></div>
+        <div class="mcard-sub">당월 기준</div>
+        <div class="mcard-delta" id="mc-achsub"></div>
+      </div>
     </div>
 
-    <!-- CALENDAR -->
+    <!-- REVENUE CHART -->
     <div class="card">
       <div class="card-head">
-        <div class="card-head-left">📅 일정표
-          <span id="calMonthLabel" style="font-size:12px;color:var(--ink);font-weight:700;text-transform:none;"></span>
-        </div>
-        <div class="cal-nav">
-          <button onclick="calMove(-1)">◀</button>
-          <button onclick="calToday()">오늘</button>
-          <button onclick="calMove(1)">▶</button>
+        <div class="card-title">📊 매출 트렌드</div>
+        <div class="chart-tabs">
+          <button class="chart-tab active" onclick="switchChart('monthly',this)">월별</button>
+          <button class="chart-tab" onclick="switchChart('quarterly',this)">분기</button>
+          <button class="chart-tab" onclick="switchChart('yearly',this)">연간</button>
         </div>
       </div>
-      <div class="card-body" style="padding-bottom:14px;">
-        <!-- event add bar -->
-        <div class="event-form-bar" id="eventFormBar">
-          <span style="font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap;">📌 <span id="newEventDate"></span></span>
-          <input type="text" id="newEventTitle" placeholder="일정 제목" style="flex:1;" onkeydown="if(event.key==='Enter')addEvent()">
-          <select id="newEventType">
-            <option value="ev-custom">일정</option>
-            <option value="ev-meeting">회의</option>
-          </select>
-          <button class="btn btn-green" style="padding:4px 10px;font-size:11px;" onclick="addEvent()">추가</button>
-          <button class="btn btn-secondary" style="padding:4px 8px;font-size:11px;" onclick="closeEventForm()">✕</button>
-        </div>
-        <div class="cal-grid" id="calDayHeads"></div>
-        <div class="cal-grid" id="calCells"></div>
+      <div class="card-body">
+        <div class="chart-wrap"><canvas id="revChart"></canvas></div>
       </div>
     </div>
 
-    <!-- TASK TABLE -->
+    <!-- TEAM -->
     <div class="card">
       <div class="card-head">
-        업무 목록
-        <div style="display:flex;gap:6px;align-items:center;">
-          <span id="taskCount" style="font-size:12px;color:var(--ink);font-weight:700;"></span>
-          <button class="btn btn-secondary" style="padding:3px 9px;font-size:11px;" onclick="exportCSV()">CSV</button>
+        <div class="card-title">👥 팀 업무 현황</div>
+        <div style="display:flex;gap:6px;font-size:11px;color:var(--muted);">
+          <span style="display:flex;align-items:center;gap:3px;"><span style="width:8px;height:8px;border-radius:50%;background:var(--blue);display:inline-block;"></span>진행중</span>
+          <span style="display:flex;align-items:center;gap:3px;"><span style="width:8px;height:8px;border-radius:50%;background:var(--violet);display:inline-block;"></span>검토중</span>
+          <span style="display:flex;align-items:center;gap:3px;"><span style="width:8px;height:8px;border-radius:50%;background:var(--g1);display:inline-block;"></span>완료</span>
+          <span style="display:flex;align-items:center;gap:3px;"><span style="width:8px;height:8px;border-radius:50%;background:var(--red);display:inline-block;"></span>지연</span>
         </div>
       </div>
-      <div style="overflow-x:auto;">
-        <table class="task-table" id="taskTable">
-          <thead><tr>
-            <th>#</th><th>업무명</th><th>담당자</th><th>마감일</th>
-            <th>KPI</th><th>상태</th><th>진행률</th><th>출처</th>
-          </tr></thead>
-          <tbody id="taskBody">
-            <tr><td colspan="8">
-              <div class="empty-state">
-                <div class="icon">📋</div>
-                <p>✏️ 지시·보고 입력 → ⚡ AI 분석 실행</p>
-              </div>
-            </td></tr>
-          </tbody>
-        </table>
+      <div class="card-body">
+        <div class="team-grid" id="teamGrid"></div>
       </div>
-    </div>
-
-    <!-- PERSON -->
-    <div class="card" id="personCard" style="display:none;">
-      <div class="card-head">담당자별 현황</div>
-      <div class="card-body" id="personBody"></div>
     </div>
 
   </div><!-- /col-main -->
 
-  <!-- RIGHT SIDEBAR -->
+  <!-- ══ RIGHT SIDEBAR ══ -->
   <div class="col-right">
 
-    <!-- 🤖 로봇 뉴스 -->
-    <div class="card">
-      <div class="card-head">
-        <div class="card-head-left">🤖 로봇·AI 뉴스</div>
-        <button class="btn btn-secondary" style="padding:3px 9px;font-size:10px;" onclick="loadNews()">새로고침</button>
+    <!-- DECISION ALERT -->
+    <div class="decision-box">
+      <div class="db-icon">🚨</div>
+      <div>
+        <div class="db-title">대표 의사결정 필요</div>
+        <div class="db-body">정민석 팀장 — 물류 자동화 시스템 도입<br>WMS 연동 2주 지연. 대체 벤더 선정 승인이 필요합니다.</div>
+        <div class="db-meta">마감 2026-05-25 · 5일 경과</div>
       </div>
+    </div>
+
+    <!-- KPI -->
+    <div class="card">
+      <div class="card-head"><div class="card-title">🎯 주요 KPI</div></div>
       <div class="card-body" style="padding-top:10px;">
-        <div class="news-src-tabs">
-          <div class="news-src-tab active" data-src="robot"  onclick="switchNews('robot')">🤖 로봇</div>
-          <div class="news-src-tab"        data-src="ai"     onclick="switchNews('ai')">🧠 AI</div>
-          <div class="news-src-tab"        data-src="tech"   onclick="switchNews('tech')">💻 테크</div>
-        </div>
-        <div id="newsBody"><div class="news-loading">⏳ 뉴스 불러오는 중...</div></div>
+        <div class="kpi-grid" id="kpiGrid"></div>
       </div>
     </div>
 
-    <!-- DECISIONS -->
+    <!-- WINS -->
     <div class="card">
-      <div class="card-head">🔴 의사결정 필요<span id="decisionBadge" class="tag tag-red" style="display:none;margin-left:4px;"></span></div>
-      <div class="card-body" id="decisionBody">
-        <div style="color:var(--muted);font-size:12px;text-align:center;padding:16px 0;">분석 후 표시됩니다</div>
-      </div>
+      <div class="card-head"><div class="card-title">🏆 이번 달 성과</div></div>
+      <div class="card-body" id="winsBody"></div>
     </div>
-
-    <!-- RISKS -->
-    <div class="card">
-      <div class="card-head">⚠️ 리스크 / 지연</div>
-      <div class="card-body" id="riskBody">
-        <div style="color:var(--muted);font-size:12px;text-align:center;padding:16px 0;">분석 후 표시됩니다</div>
-      </div>
-    </div>
-
-    <!-- BRIEFING -->
-    <div class="card">
-      <div class="card-head">📝 주간 브리핑</div>
-      <div class="card-body">
-        <div class="briefing-body" id="briefingBody" style="color:var(--muted);font-size:12px;text-align:center;padding:16px 0;">분석 후 자동 생성됩니다</div>
-      </div>
-    </div>
-
-  </div>
-</div>
-
-<!-- ─── INPUT MODAL ─── -->
-<div class="overlay" id="inputOverlay" onclick="overlayClick(event,'inputOverlay')">
-  <div class="modal">
-    <div class="modal-head">
-      <div><h2>✏️ 지시 &amp; 보고 입력</h2><p>있는 내용만 붙여넣거나 입력하세요</p></div>
-      <button class="modal-close" onclick="closeInput()">✕</button>
-    </div>
-    <div class="modal-body">
-      <div class="input-section">
-        <label>🗣️ 구두 지시 / 회의 메모 <span class="hint">회의 지시, 사장님 코멘트</span></label>
-        <textarea id="in_meeting" placeholder="예) 김팀장한테 앱 버그 다음주까지 수정하라고 했음. 마케팅 SNS 콘텐츠 5월 말까지 완성."></textarea>
-      </div>
-      <div class="input-section">
-        <label>💬 메신저 / 문자 <span class="hint">카카오톡, 슬랙 등 복사 붙여넣기</span></label>
-        <textarea id="in_chat" placeholder="예) [홍길동] 오늘까지 기획서 드리겠습니다&#10;[대표] 이번주 금요일까지 최종본 주세요"></textarea>
-      </div>
-      <div class="input-section">
-        <label>📧 이메일 / 공문 <span class="hint">중요 이메일 본문</span></label>
-        <textarea id="in_email" placeholder="예) 다음달 10일까지 보도자료 초안을 마케팅팀에 전달해 주시기 바랍니다."></textarea>
-      </div>
-      <div class="input-section">
-        <label>📊 직원 주간 보고 <span class="hint">보고 텍스트 붙여넣기</span></label>
-        <textarea id="in_report" placeholder="예) [김개발] 앱 로그인 버그 수정 완료(100%). 결제모듈 진행 중(60%).&#10;[이마케팅] SNS 콘텐츠 기획 초안(40%). 인플루언서 섭외 대기."></textarea>
-      </div>
-      <div class="input-grid2">
-        <div class="input-section">
-          <label>👥 담당자 목록</label>
-          <textarea id="in_members" style="min-height:65px;" placeholder="예) 김개발(개발팀장), 이마케팅(마케터), 박기획(기획자)"></textarea>
-        </div>
-        <div class="input-section">
-          <label>🎯 KPI / 목표</label>
-          <textarea id="in_kpi" style="min-height:65px;" placeholder="예) 앱 MAU 1만명(6월), SNS 팔로워 5천(5월말)"></textarea>
-        </div>
-      </div>
-      <div class="input-section">
-        <label>📅 기준 날짜</label>
-        <input type="text" id="in_date" placeholder="YYYY-MM-DD">
-      </div>
-    </div>
-    <div class="modal-foot">
-      <div class="modal-foot-hint">💡 일부만 있어도 분석 가능합니다</div>
-      <div style="display:flex;gap:8px;">
-        <button class="btn btn-secondary" onclick="clearInputs()">초기화</button>
-        <button class="btn btn-green" onclick="saveAndProcess()">✅ 저장 후 AI 분석</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- ─── EMAIL MODAL ─── -->
-<div class="overlay" id="emailOverlay" onclick="overlayClick(event,'emailOverlay')">
-  <div class="modal" style="max-width:540px;">
-    <div class="modal-head" style="background:linear-gradient(135deg,#e8954a,#d94444);">
-      <div><h2>📧 아침 뉴스 메일 설정</h2><p>매일 오전 8시 로봇·AI 뉴스를 이메일로 받기</p></div>
-      <button class="modal-close" onclick="closeEmailModal()">✕</button>
-    </div>
-    <div class="email-modal-body">
-      <div>
-        <label>수신 이메일</label>
-        <input type="text" id="emailAddr" placeholder="your@email.com">
-      </div>
-      <div>
-        <label>뉴스 카테고리</label>
-        <select id="emailCategory">
-          <option value="robot">🤖 로봇 뉴스</option>
-          <option value="ai">🧠 AI 뉴스</option>
-          <option value="all">🌐 로봇 + AI 전체</option>
-        </select>
-      </div>
-      <div>
-        <label>발송 시각</label>
-        <input type="text" id="emailTime" value="08:00" placeholder="HH:MM">
-      </div>
-      <div style="background:var(--blue-lt);border-radius:8px;padding:12px;font-size:12px;color:var(--blue);line-height:1.6;">
-        ℹ️ <strong>이메일 자동 발송</strong>은 Claude Code 하네스의 스케줄 에이전트를 통해 설정됩니다.<br>
-        아래 <b>"스케줄 등록"</b> 버튼을 누르면 매일 설정 시각에 뉴스 요약 메일이 발송됩니다.<br><br>
-        ※ EmailJS 무료 플랜으로 전송 (월 200건 무료). EmailJS Service ID / Template ID를 설정해 주세요.
-      </div>
-      <div class="input-grid2" style="gap:10px;">
-        <div>
-          <label>EmailJS Service ID</label>
-          <input type="text" id="ejsService" placeholder="service_xxxxxxx">
-        </div>
-        <div>
-          <label>EmailJS Template ID</label>
-          <input type="text" id="ejsTemplate" placeholder="template_xxxxxxx">
-        </div>
-      </div>
-      <div>
-        <label>EmailJS Public Key</label>
-        <input type="text" id="ejsKey" placeholder="공개 키 (User ID)">
-      </div>
-      <div style="background:var(--yellow-lt);border-radius:8px;padding:10px;font-size:11px;color:var(--yellow);line-height:1.6;">
-        💡 <a href="https://www.emailjs.com" target="_blank" style="color:var(--yellow);">emailjs.com</a> 가입 → Email Service 연결 → Template 생성 → Public Key 복사
-      </div>
-    </div>
-    <div class="modal-foot">
-      <button class="btn btn-secondary" onclick="testEmail()">테스트 발송</button>
-      <button class="btn btn-orange" onclick="saveEmailSettings()">✅ 설정 저장 &amp; 스케줄 등록</button>
-    </div>
-  </div>
-</div>
-
-<!-- LOADER -->
-<div class="loader-overlay" id="loaderOverlay">
-  <div class="spinner"></div>
-  <div style="font-size:15px;font-weight:700;">AI 에이전트 분석 중...</div>
-  <div class="loader-steps" id="loaderSteps">
-    <div class="loader-step pending" id="step1">① 지시 수집 Agent</div>
-    <div class="loader-step pending" id="step2">② 업무 분해 Agent</div>
-    <div class="loader-step pending" id="step3">③ 담당자·기한·KPI 매핑</div>
-    <div class="loader-step pending" id="step4">④ 진행 추적 Agent</div>
-    <div class="loader-step pending" id="step5">⑤ 리스크 검증 Agent</div>
-    <div class="loader-step pending" id="step6">⑥ 브리핑 Agent</div>
-  </div>
-</div>
-
-<!-- EmailJS SDK -->
-<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-
-<script>
-// ══════════════════════════════════════════════════
-//  STATE
-// ══════════════════════════════════════════════════
-let state    = { tasks:[], risks:[], decisions:[], briefing:'', persons:[] };
-let calYear  = 0, calMonth = 0;
-let events   = []; // {date:'YYYY-MM-DD', title:'', type:'ev-custom'}
-let newsCache = {};
-let currentNewsSrc = 'robot';
-
-// ── NEWS SOURCES (RSS via rss2json) ───────────────
-const NEWS_FEEDS = {
-  robot: 'https://www.therobotreport.com/feed/',
-  ai:    'https://venturebeat.com/category/ai/feed/',
-  tech:  'https://feeds.feedburner.com/TechCrunch'
-};
-const RSS2JSON = 'https://api.rss2json.com/v1/api.json?rss_url=';
-
-// ══════════════════════════════════════════════════
-//  INIT
-// ══════════════════════════════════════════════════
-document.addEventListener('DOMContentLoaded', () => {
-  const now = new Date();
-  document.getElementById('topbarDate').textContent =
-    now.toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'short'});
-  document.getElementById('in_date').value = now.toISOString().slice(0,10);
-
-  calYear  = now.getFullYear();
-  calMonth = now.getMonth();
-  renderCal();
-
-  // restore
-  const savedInp = localStorage.getItem('db_inputs');
-  if (savedInp) {
-    const inp = JSON.parse(savedInp);
-    Object.keys(inp).forEach(k => { const el=document.getElementById(k); if(el) el.value=inp[k]; });
-  }
-  const savedKey = localStorage.getItem('db_api_key');
-  if (savedKey) document.getElementById('apiKeyInput').value = savedKey;
-  const savedState = localStorage.getItem('db_state');
-  if (savedState) { state = JSON.parse(savedState); renderAll(); }
-  const savedEvents = localStorage.getItem('db_events');
-  if (savedEvents) { events = JSON.parse(savedEvents); renderCal(); }
-  const savedEmail = localStorage.getItem('db_email_cfg');
-  if (savedEmail) {
-    const cfg = JSON.parse(savedEmail);
-    document.getElementById('emailAddr').value     = cfg.addr     || '';
-    document.getElementById('emailCategory').value = cfg.category || 'robot';
-    document.getElementById('emailTime').value     = cfg.time     || '08:00';
-    document.getElementById('ejsService').value    = cfg.service  || '';
-    document.getElementById('ejsTemplate').value   = cfg.template || '';
-    document.getElementById('ejsKey').value        = cfg.key      || '';
-  }
-
-  loadNews();
-  setupDailyNewsAlarm();
-});
-
-// ══════════════════════════════════════════════════
-//  NEWS
-// ══════════════════════════════════════════════════
-async function loadNews(src) {
-  src = src || currentNewsSrc;
-  const body = document.getElementById('newsBody');
-
-  if (newsCache[src]) { renderNews(newsCache[src]); return; }
-
-  body.innerHTML = '<div class="news-loading">⏳ 뉴스 불러오는 중...</div>';
-  const feedUrl = encodeURIComponent(NEWS_FEEDS[src]);
-  try {
-    const res = await fetch(`${RSS2JSON}${feedUrl}&count=6`);
-    const data = await res.json();
-    if (data.status === 'ok' && data.items?.length) {
-      newsCache[src] = data.items;
-      renderNews(data.items);
-    } else {
-      throw new Error('피드 오류');
-    }
-  } catch(e) {
-    body.innerHTML = `<div class="news-error">뉴스를 불러오지 못했습니다.<br><small>${e.message}</small><br><br>
-      <button class="btn btn-secondary" style="margin:0 auto;" onclick="loadNews('${src}')">다시 시도</button></div>`;
-  }
-}
-
-function switchNews(src) {
-  currentNewsSrc = src;
-  document.querySelectorAll('.news-src-tab').forEach(el => {
-    el.classList.toggle('active', el.dataset.src === src);
-  });
-  loadNews(src);
-}
-
-function renderNews(items) {
-  const body = document.getElementById('newsBody');
-  body.innerHTML = items.slice(0,6).map(item => {
-    const date = item.pubDate ? new Date(item.pubDate).toLocaleDateString('ko-KR',{month:'short',day:'numeric'}) : '';
-    const desc = stripHtml(item.description || '').slice(0,80);
-    return `<div class="news-item">
-      <a class="news-title" href="${escHtml(item.link)}" target="_blank">${escHtml(item.title)}</a>
-      <div class="news-meta"><span>${escHtml(item.author||item.feed?.title||'')}</span><span>${date}</span></div>
-      ${desc ? `<div class="news-desc">${escHtml(desc)}...</div>` : ''}
-    </div>`;
-  }).join('');
-}
-
-function stripHtml(html) {
-  const tmp = document.createElement('div'); tmp.innerHTML = html; return tmp.textContent || '';
-}
-
-// 매일 8시 뉴스 알림
-function setupDailyNewsAlarm() {
-  const now = new Date();
-  const next8am = new Date(now);
-  next8am.setHours(8,0,0,0);
-  if (next8am <= now) next8am.setDate(next8am.getDate()+1);
-  const ms = next8am - now;
-  setTimeout(() => {
-    newsCache = {}; // 캐시 리셋
-    loadNews();
-    showMorningToast();
-    setInterval(() => { newsCache={}; loadNews(); showMorningToast(); }, 86400000);
-  }, ms);
-}
-
-function showMorningToast() {
-  const t = document.createElement('div');
-  t.style.cssText = 'position:fixed;bottom:24px;right:24px;background:#7c4dbd;color:#fff;padding:14px 20px;border-radius:12px;font-size:13px;font-weight:700;box-shadow:0 4px 20px rgba(0,0,0,.3);z-index:999;animation:slideIn .3s ease;';
-  t.textContent = '🌅 아침 뉴스가 업데이트됐습니다!';
-  document.body.appendChild(t);
-  setTimeout(() => t.remove(), 5000);
-}
-
-// ══════════════════════════════════════════════════
-//  CALENDAR
-// ══════════════════════════════════════════════════
-const DAYS_KO = ['일','월','화','수','목','금','토'];
-
-function renderCal() {
-  const now   = new Date();
-  const first = new Date(calYear, calMonth, 1);
-  const last  = new Date(calYear, calMonth+1, 0);
-  const label = `${calYear}년 ${calMonth+1}월`;
-  document.getElementById('calMonthLabel').textContent = label;
-
-  // day headers
-  const heads = document.getElementById('calDayHeads');
-  heads.innerHTML = DAYS_KO.map((d,i) =>
-    `<div class="cal-day-head" style="color:${i===0?'var(--red)':i===6?'var(--blue)':'var(--muted)'}">${d}</div>`
-  ).join('');
-
-  // task deadline map
-  const taskDateMap = {};
-  (state.tasks||[]).forEach(t => {
-    if (t.deadline && t.deadline !== '확인필요') {
-      if (!taskDateMap[t.deadline]) taskDateMap[t.deadline] = [];
-      taskDateMap[t.deadline].push(t);
-    }
-  });
-
-  // custom events map
-  const evMap = {};
-  events.forEach(ev => {
-    if (!evMap[ev.date]) evMap[ev.date] = [];
-    evMap[ev.date].push(ev);
-  });
-
-  // fill grid
-  const startDow = first.getDay();
-  const totalCells = Math.ceil((startDow + last.getDate()) / 7) * 7;
-  const cells = document.getElementById('calCells');
-  cells.innerHTML = '';
-
-  for (let i=0; i<totalCells; i++) {
-    const dayNum = i - startDow + 1;
-    const isOther = dayNum < 1 || dayNum > last.getDate();
-    const dateObj  = new Date(calYear, calMonth, dayNum);
-    const dateStr  = dateObj.toISOString().slice(0,10);
-    const isToday  = !isOther && dateObj.toDateString() === now.toDateString();
-    const isSun = i%7===0, isSat = i%7===6;
-
-    let inner = `<div class="cal-num" style="color:${isSun?'var(--red)':isSat?'var(--blue)':'var(--ink)'}">${isOther?'':dayNum}</div>`;
-
-    if (!isOther) {
-      // tasks on this date
-      (taskDateMap[dateStr]||[]).slice(0,2).forEach(t => {
-        const cls = t.status==='지연' ? 'ev-delay' : 'ev-task';
-        inner += `<div class="cal-event ${cls}" title="${escHtml(t.name)}">${escHtml(t.person||'?')} ${escHtml(t.name)}</div>`;
-      });
-      if ((taskDateMap[dateStr]||[]).length > 2)
-        inner += `<div style="font-size:9px;color:var(--muted)">+${taskDateMap[dateStr].length-2}건</div>`;
-
-      // custom events
-      (evMap[dateStr]||[]).forEach(ev => {
-        inner += `<div class="cal-event ${ev.type}" title="${escHtml(ev.title)}">${escHtml(ev.title)}</div>`;
-      });
-
-      inner += `<button class="cal-add-btn" onclick="openEventForm('${dateStr}',event)">+</button>`;
-    }
-
-    const cell = document.createElement('div');
-    cell.className = `cal-cell${isOther?' other-month':''}${isToday?' today':''}`;
-    cell.innerHTML = inner;
-    cells.appendChild(cell);
-  }
-}
-
-function calMove(dir) { calMonth += dir; if(calMonth>11){calMonth=0;calYear++;} if(calMonth<0){calMonth=11;calYear--;} renderCal(); }
-function calToday() { const n=new Date(); calYear=n.getFullYear(); calMonth=n.getMonth(); renderCal(); }
-
-let pendingDate = '';
-function openEventForm(dateStr, e) {
-  e.stopPropagation();
-  pendingDate = dateStr;
-  document.getElementById('newEventDate').textContent = dateStr;
-  document.getElementById('newEventTitle').value = '';
-  document.getElementById('eventFormBar').classList.add('show');
-  document.getElementById('newEventTitle').focus();
-}
-function closeEventForm() { document.getElementById('eventFormBar').classList.remove('show'); }
-
-function addEvent() {
-  const title = document.getElementById('newEventTitle').value.trim();
-  const type  = document.getElementById('newEventType').value;
-  if (!title || !pendingDate) return;
-  events.push({ date: pendingDate, title, type });
-  localStorage.setItem('db_events', JSON.stringify(events));
-  closeEventForm();
-  renderCal();
-}
-
-// ══════════════════════════════════════════════════
-//  EMAIL SETTINGS
-// ══════════════════════════════════════════════════
-function openEmailModal()  { document.getElementById('emailOverlay').classList.add('open'); }
-function closeEmailModal() { document.getElementById('emailOverlay').classList.remove('open'); }
-
-function saveEmailSettings() {
-  const cfg = {
-    addr:     document.getElementById('emailAddr').value.trim(),
-    category: document.getElementById('emailCategory').value,
-    time:     document.getElementById('emailTime').value.trim(),
-    service:  document.getElementById('ejsService').value.trim(),
-    template: document.getElementById('ejsTemplate').value.trim(),
-    key:      document.getElementById('ejsKey').value.trim(),
-  };
-  if (!cfg.addr) { alert('수신 이메일을 입력해주세요.'); return; }
-  localStorage.setItem('db_email_cfg', JSON.stringify(cfg));
-  closeEmailModal();
-
-  // 이미 페이지가 열려 있을 때 8시 알람 설정
-  setupDailyNewsAlarm();
-  alert(`✅ 저장됐습니다!\n\n수신: ${cfg.addr}\n시각: 매일 ${cfg.time}\n\n※ EmailJS가 설정되면 매일 ${cfg.time}에 뉴스 메일이 발송됩니다.\n   브라우저를 열어 두거나 북마크를 유지하세요.`);
-}
-
-async function testEmail() {
-  const cfg = {
-    addr:     document.getElementById('emailAddr').value.trim(),
-    service:  document.getElementById('ejsService').value.trim(),
-    template: document.getElementById('ejsTemplate').value.trim(),
-    key:      document.getElementById('ejsKey').value.trim(),
-  };
-  if (!cfg.addr || !cfg.service || !cfg.template || !cfg.key) {
-    alert('이메일, EmailJS Service ID, Template ID, Public Key를 모두 입력해주세요.'); return;
-  }
-  try {
-    emailjs.init(cfg.key);
-    const newsText = await fetchNewsText(currentNewsSrc);
-    await emailjs.send(cfg.service, cfg.template, {
-      to_email: cfg.addr,
-      subject:  `[대표대시보드] 오늘의 로봇·AI 뉴스 ${new Date().toLocaleDateString('ko-KR')}`,
-      news_content: newsText
-    });
-    alert('✅ 테스트 메일을 발송했습니다! 받은 편지함을 확인하세요.');
-  } catch(e) {
-    alert('메일 발송 실패: ' + (e.text || e.message || JSON.stringify(e)));
-  }
-}
-
-async function fetchNewsText(src) {
-  const feedUrl = encodeURIComponent(NEWS_FEEDS[src || 'robot']);
-  try {
-    const res = await fetch(`${RSS2JSON}${feedUrl}&count=5`);
-    const data = await res.json();
-    if (data.status==='ok' && data.items) {
-      return data.items.slice(0,5).map((it,i) =>
-        `${i+1}. ${it.title}\n   ${it.link}`
-      ).join('\n\n');
-    }
-  } catch(e) {}
-  return '뉴스를 불러오지 못했습니다.';
-}
-
-// ══════════════════════════════════════════════════
-//  INPUT MODAL
-// ══════════════════════════════════════════════════
-function openInput()  { document.getElementById('inputOverlay').classList.add('open'); }
-function closeInput() { document.getElementById('inputOverlay').classList.remove('open'); }
-function overlayClick(e, id) { if(e.target===document.getElementById(id)) document.getElementById(id).classList.remove('open'); }
-
-function clearInputs() {
-  ['in_meeting','in_chat','in_email','in_report','in_members','in_kpi'].forEach(id => { document.getElementById(id).value=''; });
-  localStorage.removeItem('db_inputs');
-}
-function saveInputs() {
-  const keys = ['in_meeting','in_chat','in_email','in_report','in_members','in_kpi','in_date'];
-  const inp = {};
-  keys.forEach(k => { inp[k] = document.getElementById(k).value; });
-  localStorage.setItem('db_inputs', JSON.stringify(inp));
-  return inp;
-}
-function saveAndProcess() { saveInputs(); closeInput(); processAll(); }
-
-// ══════════════════════════════════════════════════
-//  AI PROCESS
-// ══════════════════════════════════════════════════
-async function processAll() {
-  const apiKey = document.getElementById('apiKeyInput').value.trim();
-  if (!apiKey) { alert('상단의 🔑 API Key를 입력해주세요.'); return; }
-  localStorage.setItem('db_api_key', apiKey);
-  const inp = saveInputs();
-  const hasInput = Object.values(inp).some(v => v.trim());
-  if (!hasInput) { alert('분석할 내용을 입력해 주세요.'); return; }
-
-  showLoader();
-  await animateSteps();
-
-  try {
-    const res = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-api-key': apiKey,
-        'anthropic-version': '2023-06-01',
-        'anthropic-dangerous-direct-browser-access': 'true'
-      },
-      body: JSON.stringify({
-        model: 'claude-opus-4-5',
-        max_tokens: 4096,
-        messages: [{ role: 'user', content: buildPrompt(inp) }]
-      })
-    });
-    if (!res.ok) { const e=await res.json().catch(()=>{}); throw new Error(e?.error?.message||`HTTP ${res.status}`); }
-    const data = await res.json();
-    parseAndRender(data.content?.[0]?.text || '');
-    localStorage.setItem('db_state', JSON.stringify(state));
-  } catch(e) {
-    hideLoader();
-    alert('API 오류: ' + e.message);
-  }
-}
-
-function buildPrompt(inp) {
-  const today = inp.in_date || new Date().toISOString().slice(0,10);
-  return `당신은 대표 업무추적 AI 에이전트입니다. 아래 입력 자료를 분석해 JSON을 반환하세요.
-
-## 입력
-구두지시/회의메모: ${inp.in_meeting||'(없음)'}
-메신저/문자: ${inp.in_chat||'(없음)'}
-이메일/공문: ${inp.in_email||'(없음)'}
-직원 주간보고: ${inp.in_report||'(없음)'}
-담당자 목록: ${inp.in_members||'(없음)'}
-KPI/목표: ${inp.in_kpi||'(없음)'}
-기준 날짜: ${today}
-
-## 출력 (JSON만, 설명 없이)
-\`\`\`json
-{
-  "tasks": [{"id":"T001","name":"업무명","person":"담당자(없으면 확인필요)","deadline":"YYYY-MM-DD(없으면 확인필요)","kpi":"성과지표(-없으면)","status":"진행중|완료|지연|대기|확인필요","progress":0,"source":"회의|메신저|이메일|보고|없음"}],
-  "persons": [{"name":"담당자명","role":"직책","total":3,"done":1,"delayed":0}],
-  "decisions": ["대표가 결정해야 할 사항"],
-  "risks": [{"level":"high|medium|low","text":"리스크 내용"}],
-  "briefing": "주간 브리핑 3~7문장 한국어"
-}
-\`\`\`
-주의: 마감일이 ${today} 이전이고 완료 아닌 경우 status=지연. 담당자/마감일 불명확하면 확인필요.`;
-}
-
-// ── LOADER ────────────────────────────────────────
-function showLoader() { document.getElementById('loaderOverlay').classList.add('show'); }
-function hideLoader() { document.getElementById('loaderOverlay').classList.remove('show'); }
-async function animateSteps() {
-  const steps = ['step1','step2','step3','step4','step5','step6'];
-  steps.forEach(s => document.getElementById(s).className='loader-step pending');
-  for(let i=0;i<steps.length;i++) {
-    if(i>0) document.getElementById(steps[i-1]).className='loader-step done';
-    document.getElementById(steps[i]).className='loader-step active';
-    await sleep(450+Math.random()*350);
-  }
-}
-function sleep(ms) { return new Promise(r=>setTimeout(r,ms)); }
-
-// ══════════════════════════════════════════════════
-//  RENDER
-// ══════════════════════════════════════════════════
-function parseAndRender(text) {
-  hideLoader();
-  try {
-    const m = text.match(/```json\s*([\s\S]*?)```/);
-    const data = JSON.parse(m ? m[1] : text);
-    state = { tasks:data.tasks||[], persons:data.persons||[], decisions:data.decisions||[], risks:data.risks||[], briefing:data.briefing||'' };
-    renderAll();
-  } catch(e) { alert('응답 파싱 오류: '+e.message); }
-}
-
-function renderAll() { renderMetrics(); renderTasks(); renderPersons(); renderDecisions(); renderRisks(); renderBriefing(); renderCal(); }
-
-function renderMetrics() {
-  const t = state.tasks;
-  document.getElementById('m-total').textContent   = t.length;
-  document.getElementById('m-prog').textContent    = t.filter(x=>x.status==='진행중').length;
-  document.getElementById('m-delay').textContent   = t.filter(x=>x.status==='지연').length;
-  document.getElementById('m-confirm').textContent = t.filter(x=>x.status==='확인필요'||x.person==='확인필요'||x.deadline==='확인필요').length;
-  document.getElementById('m-done').textContent    = t.filter(x=>x.status==='완료').length;
-  document.getElementById('taskCount').textContent = `총 ${t.length}건`;
-}
-
-function renderTasks() {
-  const tbody = document.getElementById('taskBody');
-  if (!state.tasks.length) { tbody.innerHTML='<tr><td colspan="8"><div class="empty-state"><div class="icon">📋</div><p>업무 없음</p></div></td></tr>'; return; }
-  const stMap = {진행중:'tag-blue',완료:'tag-green',지연:'tag-red',대기:'tag-gray',확인필요:'tag-yellow'};
-  tbody.innerHTML = state.tasks.map((t,i)=>{
-    const pct=Number(t.progress)||0;
-    const bar=`<div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:${pct>=80?'var(--green)':pct>=40?'var(--blue)':'var(--orange)'}"></div></div> <span style="font-size:10px;color:var(--muted)">${pct}%</span>`;
-    const p = t.person==='확인필요'?`<span class="confirm-badge">확인필요</span>`:(t.person||'-');
-    const d = t.deadline==='확인필요'?`<span class="confirm-badge">확인필요</span>`:(t.deadline||'-');
-    return `<tr>
-      <td style="color:var(--muted);font-size:11px;font-weight:700;">${t.id||'T'+String(i+1).padStart(3,'0')}</td>
-      <td><div class="task-name">${escHtml(t.name)}</div></td>
-      <td>${p}</td><td style="font-size:12px;white-space:nowrap;">${d}</td>
-      <td style="font-size:11px;color:var(--muted);max-width:100px;">${escHtml(t.kpi||'-')}</td>
-      <td><span class="tag ${stMap[t.status]||'tag-gray'}">${t.status||'?'}</span></td>
-      <td style="white-space:nowrap;">${bar}</td>
-      <td><span class="src-badge">${t.source||'?'}</span></td>
-    </tr>`;
-  }).join('');
-}
-
-function renderPersons() {
-  const card=document.getElementById('personCard'), body=document.getElementById('personBody');
-  if (!state.persons.length) { card.style.display='none'; return; }
-  card.style.display='block';
-  body.innerHTML=state.persons.map(p=>{
-    const pct=p.total?Math.round((p.done/p.total)*100):0;
-    const col=p.delayed>0?'var(--red)':pct>60?'var(--green)':'var(--blue)';
-    return `<div class="person-row">
-      <div style="display:flex;justify-content:space-between;">
-        <span class="person-name">${escHtml(p.name)}</span>
-        <span style="font-size:11px;color:var(--muted)">${p.role||''}</span>
-      </div>
-      <div class="person-meta">
-        <span>전체 ${p.total}건</span><span style="color:var(--green)">완료 ${p.done}건</span>
-        ${p.delayed?`<span style="color:var(--red)">지연 ${p.delayed}건</span>`:''}
-      </div>
-      <div class="person-bar-wrap">
-        <div class="person-bar"><div class="person-fill" style="width:${pct}%;background:${col}"></div></div>
-        <span class="person-pct">${pct}%</span>
-      </div>
-    </div>`;
-  }).join('');
-}
-
-function renderDecisions() {
-  const body=document.getElementById('decisionBody'), badge=document.getElementById('decisionBadge');
-  if (!state.decisions.length) { body.innerHTML='<div style="color:var(--muted);font-size:12px;text-align:center;padding:10px;">없음</div>'; badge.style.display='none'; return; }
-  badge.textContent=state.decisions.length; badge.style.display='inline';
-  body.innerHTML=state.decisions.map(d=>`<div class="decision-item"><div class="decision-dot"></div><div style="font-size:12px">${escHtml(d)}</div></div>`).join('');
-}
-
-function renderRisks() {
-  const body=document.getElementById('riskBody');
-  if (!state.risks.length) { body.innerHTML='<div style="color:var(--green);font-size:12px;text-align:center;padding:10px;">✅ 리스크 없음</div>'; return; }
-  const lbl={high:'🔴 높음',medium:'🟡 중간',low:'🔵 낮음'};
-  body.innerHTML=state.risks.map(r=>`<div class="risk-item risk-${r.level||'medium'}"><div class="risk-label">${lbl[r.level]||r.level}</div>${escHtml(r.text)}</div>`).join('');
-}
-
-function renderBriefing() {
-  const el=document.getElementById('briefingBody');
-  if (!state.briefing) { el.style.color='var(--muted)'; el.style.textAlign='center'; el.textContent='분석 후 자동 생성됩니다'; return; }
-  el.style.color='var(--ink)'; el.style.textAlign='left'; el.textContent=state.briefing;
-}
-
-// ── EXPORT CSV ────────────────────────────────────
-function exportCSV() {
-  if (!state.tasks.length) { alert('내보낼 데이터가 없습니다.'); return; }
-  const hd=['ID','업무명','담당자','마감일','KPI','상태','진행률','출처'];
-  const rows=state.tasks.map(t=>[t.id,t.name,t.person,t.deadline,t.kpi,t.status,t.progress+'%',t.source]);
-  const csv=[hd,...rows].map(r=>r.map(v=>`"${String(v||'').replace(/"/g,'""')}"`).join(',')).join('\n');
-  const a=Object.assign(document.createElement('a'),{href:URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8'})),download:`업무현황_${new Date().toISOString().slice(0,10)}.csv`});
-  a.click();
-}
-
-// ── UTILS ─────────────────────────────────────────
-function escHtml(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-
-// ══════════════════════════════════════════════════
-//  SHARE HTML EXPORT
-// ══════════════════════════════════════════════════
-function exportShareHTML() {
-  if (!state.tasks.length && !state.briefing) {
-    if (!confirm('아직 분석 결과가 없습니다.\n빈 상태로 공유 HTML을 생성할까요?')) return;
-  }
-
-  const now       = new Date();
-  const dateLabel = now.toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'short'});
-  const timeLabel = now.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'});
-  const isoDate   = now.toISOString().slice(0,10);
-
-  // Snapshot data
-  const snap = {
-    tasks:     state.tasks     || [],
-    persons:   state.persons   || [],
-    decisions: state.decisions || [],
-    risks:     state.risks     || [],
-    briefing:  state.briefing  || '',
-    events:    events          || [],
-    generated: `${dateLabel} ${timeLabel}`
-  };
-
-  const dataJson = JSON.stringify(snap).replace(/<\/script>/gi,'<\\/script>');
-
-  const html = `<!DOCTYPE html>
-<html lang="ko">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>업무현황 공유 — ${dateLabel}</title>
-<style>
-:root{--bg:#f0f2f7;--surface:#fff;--ink:#1a2035;--muted:#7a849a;--line:#e2e8f2;--purple:#7c4dbd;--purple-lt:#ede8f9;--orange:#e8954a;--orange-lt:#fdf3e8;--blue:#3f7fd4;--blue-lt:#e8f0fb;--green:#2fa876;--green-lt:#e6f7f1;--red:#d94444;--red-lt:#fdeaea;--yellow:#c49a0a;--yellow-lt:#fdf6e3;--shadow:0 4px 16px rgba(20,30,60,.10);--soft:0 2px 8px rgba(20,30,60,.06);--radius:12px;}
-*{box-sizing:border-box;margin:0;padding:0;}
-body{background:var(--bg);color:var(--ink);font-family:"Segoe UI","Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-size:14px;line-height:1.55;}
-.topbar{position:sticky;top:0;z-index:100;background:var(--surface);border-bottom:1px solid var(--line);box-shadow:0 1px 6px rgba(20,30,60,.08);display:flex;align-items:center;gap:10px;height:60px;padding:0 20px;}
-.brand{display:flex;align-items:center;gap:10px;margin-right:auto;}
-.brand-hex{width:36px;height:36px;flex-shrink:0;background:linear-gradient(135deg,#7c4dbd,#b35aa0);clip-path:polygon(25% 5%,75% 5%,100% 50%,75% 95%,25% 95%,0 50%);display:grid;place-items:center;color:#fff;font-weight:900;font-size:15px;}
-.brand-text .name{font-size:15px;font-weight:700;}.brand-text .sub{font-size:10px;color:var(--muted);}
-.share-badge{background:#e6f7f1;border:1px solid var(--green);border-radius:20px;padding:4px 12px;font-size:11px;font-weight:700;color:var(--green);display:flex;align-items:center;gap:5px;}
-.layout{display:grid;grid-template-columns:1fr 300px;gap:16px;padding:16px 20px;max-width:1440px;margin:0 auto;}
-.col-main{display:flex;flex-direction:column;gap:14px;}.col-right{display:flex;flex-direction:column;gap:14px;}
-.metrics{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;}
-.metric{background:var(--surface);border-radius:var(--radius);box-shadow:var(--soft);padding:14px 12px;display:flex;flex-direction:column;gap:2px;}
-.metric-val{font-size:26px;font-weight:800;line-height:1;}.metric-label{font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.5px;}.metric-sub{font-size:10px;color:var(--muted);}
-.m-purple .metric-val{color:var(--purple);}.m-orange .metric-val{color:var(--orange);}.m-red .metric-val{color:var(--red);}.m-yellow .metric-val{color:var(--yellow);}.m-green .metric-val{color:var(--green);}
-.card{background:var(--surface);border-radius:var(--radius);box-shadow:var(--soft);overflow:hidden;}
-.card-head{padding:11px 14px 9px;border-bottom:1px solid var(--line);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);display:flex;align-items:center;justify-content:space-between;gap:8px;}
-.card-body{padding:12px 14px;}
-.task-table{width:100%;border-collapse:collapse;}
-.task-table th{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;color:var(--muted);padding:8px 9px 6px;text-align:left;border-bottom:1px solid var(--line);}
-.task-table td{padding:8px 9px;border-bottom:1px solid var(--line);vertical-align:middle;font-size:12px;}
-.task-table tr:last-child td{border-bottom:none;}.task-table tr:hover td{background:#f8f9fd;}
-.task-name{font-weight:600;font-size:13px;}
-.tag{display:inline-block;font-size:10px;font-weight:700;border-radius:5px;padding:2px 7px;white-space:nowrap;}
-.tag-red{background:var(--red-lt);color:var(--red);}.tag-yellow{background:var(--yellow-lt);color:var(--yellow);}.tag-green{background:var(--green-lt);color:var(--green);}.tag-blue{background:var(--blue-lt);color:var(--blue);}.tag-purple{background:var(--purple-lt);color:var(--purple);}.tag-gray{background:#f0f2f7;color:var(--muted);}
-.progress-bar{width:60px;height:5px;background:var(--line);border-radius:10px;overflow:hidden;display:inline-block;vertical-align:middle;}
-.progress-fill{height:100%;border-radius:10px;}
-.confirm-badge{background:var(--orange-lt);color:var(--orange);font-size:10px;font-weight:700;padding:1px 6px;border-radius:4px;}
-.src-badge{font-size:10px;font-weight:600;padding:1px 5px;border-radius:4px;background:#f0f2f7;color:var(--muted);}
-.briefing-body{font-size:12px;line-height:1.75;white-space:pre-wrap;}
-.decision-item{padding:7px 0;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:flex-start;}
-.decision-item:last-child{border-bottom:none;}
-.decision-dot{width:7px;height:7px;border-radius:50%;background:var(--red);margin-top:5px;flex-shrink:0;}
-.risk-item{padding:7px 10px;border-radius:7px;margin-bottom:6px;font-size:12px;}
-.risk-item:last-child{margin-bottom:0;}
-.risk-high{background:var(--red-lt);border-left:3px solid var(--red);}.risk-medium{background:var(--yellow-lt);border-left:3px solid var(--yellow);}.risk-low{background:var(--blue-lt);border-left:3px solid var(--blue);}
-.risk-label{font-size:10px;font-weight:700;text-transform:uppercase;margin-bottom:2px;}
-.person-row{padding:8px 0;border-bottom:1px solid var(--line);}.person-row:last-child{border-bottom:none;}
-.person-name{font-size:13px;font-weight:700;}.person-meta{font-size:11px;color:var(--muted);display:flex;gap:10px;margin-top:2px;}
-.person-bar-wrap{display:flex;align-items:center;gap:7px;margin-top:4px;}
-.person-bar{flex:1;height:5px;background:var(--line);border-radius:10px;overflow:hidden;}
-.person-fill{height:100%;border-radius:10px;}.person-pct{font-size:11px;font-weight:700;color:var(--muted);min-width:28px;text-align:right;}
-/* CALENDAR */
-.cal-nav{display:flex;align-items:center;gap:8px;}
-.cal-nav button{background:var(--bg);border:none;border-radius:6px;padding:3px 8px;cursor:pointer;font-size:13px;color:var(--muted);}
-.cal-nav button:hover{background:var(--line);}
-.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px;}
-.cal-day-head{text-align:center;font-size:10px;font-weight:700;text-transform:uppercase;color:var(--muted);padding:4px 0;}
-.cal-cell{min-height:65px;background:var(--bg);border-radius:7px;padding:5px;}
-.cal-cell.today{background:var(--purple-lt);outline:2px solid var(--purple);}
-.cal-cell.other-month .cal-num{color:var(--line);}
-.cal-num{font-size:11px;font-weight:700;margin-bottom:3px;}
-.cal-event{font-size:10px;line-height:1.3;border-radius:4px;padding:1px 4px;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.cal-event.ev-task{background:var(--blue-lt);color:var(--blue);}.cal-event.ev-delay{background:var(--red-lt);color:var(--red);}.cal-event.ev-custom{background:var(--green-lt);color:var(--green);}.cal-event.ev-meeting{background:var(--purple-lt);color:var(--purple);}
-/* NEWS */
-.news-item{padding:10px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:3px;}
-.news-item:last-child{border-bottom:none;}
-.news-title{font-size:12px;font-weight:700;color:var(--ink);text-decoration:none;line-height:1.4;}
-.news-title:hover{color:var(--purple);}
-.news-meta{font-size:10px;color:var(--muted);display:flex;gap:8px;}
-.news-desc{font-size:11px;color:var(--muted);line-height:1.5;}
-.news-src-tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:10px;}
-.news-src-tab{font-size:10px;font-weight:700;padding:3px 8px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--muted);cursor:pointer;}
-.news-src-tab.active{background:var(--purple);color:#fff;border-color:var(--purple);}
-.news-loading{text-align:center;padding:20px;color:var(--muted);font-size:12px;}
-.empty-state{text-align:center;padding:40px 16px;color:var(--muted);}
-.empty-state .icon{font-size:40px;margin-bottom:10px;}
-@media(max-width:960px){.layout{grid-template-columns:1fr;}.metrics{grid-template-columns:repeat(3,1fr);}}
-</style>
-</head>
-<body>
-
-<div class="topbar">
-  <div class="brand">
-    <div class="brand-hex">DB</div>
-    <div class="brand-text">
-      <div class="name">대표 업무추적 대시보드</div>
-      <div class="sub">공유 보기 — 읽기 전용</div>
-    </div>
-  </div>
-  <div class="share-badge">🔗 공유됨 &nbsp;|&nbsp; 기준: ${dateLabel} ${timeLabel}</div>
-  <button onclick="window.print()" style="border:none;background:var(--purple-lt);color:var(--purple);border-radius:8px;padding:6px 14px;font-size:12px;font-weight:700;cursor:pointer;">🖨️ 인쇄 / PDF</button>
-</div>
-
-<div class="layout">
-  <div class="col-main">
-    <div class="metrics" id="metrics"></div>
 
     <!-- CALENDAR -->
     <div class="card">
       <div class="card-head">
-        <span>📅 일정표 &nbsp;<span id="calMonthLabel" style="font-size:12px;color:var(--ink);font-weight:700;text-transform:none;"></span></span>
+        <div class="card-title">📅 일정표
+          <span id="calLabel" style="font-size:11px;font-weight:700;color:var(--ink);text-transform:none;"></span>
+        </div>
         <div class="cal-nav">
-          <button onclick="calMove(-1)">◀</button>
-          <button onclick="calToday()">오늘</button>
-          <button onclick="calMove(1)">▶</button>
+          <button class="cal-nav-btn" onclick="calMove(-1)">◀</button>
+          <button class="cal-nav-btn" onclick="calToday()">오늘</button>
+          <button class="cal-nav-btn" onclick="calMove(1)">▶</button>
         </div>
       </div>
-      <div class="card-body">
-        <div class="cal-grid" id="calDayHeads"></div>
-        <div class="cal-grid" id="calCells"></div>
-      </div>
-    </div>
-
-    <div class="card" style="overflow-x:auto;">
-      <div class="card-head">업무 목록 <span id="taskCount" style="font-size:12px;color:var(--ink);font-weight:700;text-transform:none;"></span></div>
-      <table class="task-table"><thead><tr><th>#</th><th>업무명</th><th>담당자</th><th>마감일</th><th>KPI</th><th>상태</th><th>진행률</th><th>출처</th></tr></thead>
-      <tbody id="taskBody"></tbody></table>
-    </div>
-
-    <div class="card" id="personCard" style="display:none;">
-      <div class="card-head">담당자별 현황</div>
-      <div class="card-body" id="personBody"></div>
-    </div>
-  </div>
-
-  <div class="col-right">
-    <div class="card">
-      <div class="card-head">
-        <span>🤖 로봇·AI 뉴스</span>
-        <button onclick="loadNews()" style="background:var(--purple-lt);border:none;border-radius:6px;padding:3px 9px;font-size:10px;font-weight:700;color:var(--purple);cursor:pointer;">새로고침</button>
-      </div>
-      <div class="card-body" style="padding-top:10px;">
-        <div class="news-src-tabs">
-          <div class="news-src-tab active" data-src="robot"  onclick="switchNews('robot')">🤖 로봇</div>
-          <div class="news-src-tab"        data-src="ai"     onclick="switchNews('ai')">🧠 AI</div>
-          <div class="news-src-tab"        data-src="tech"   onclick="switchNews('tech')">💻 테크</div>
+      <div class="card-body" style="padding-top:6px;">
+        <div style="display:flex;gap:8px;margin-bottom:6px;font-size:10px;font-weight:700;">
+          <span style="display:flex;align-items:center;gap:3px;"><span style="width:8px;height:4px;border-radius:2px;background:var(--blue);display:inline-block;"></span>업무</span>
+          <span style="display:flex;align-items:center;gap:3px;"><span style="width:8px;height:4px;border-radius:2px;background:var(--g2);display:inline-block;"></span>개인</span>
         </div>
-        <div id="newsBody"><div class="news-loading">⏳ 뉴스 불러오는 중...</div></div>
+        <div class="cal-grid7" id="calHeads"></div>
+        <div class="cal-grid7" id="calCells"></div>
       </div>
     </div>
-    <div class="card">
-      <div class="card-head">🔴 의사결정 필요 <span id="decisionBadge" class="tag tag-red" style="display:none;margin-left:4px;"></span></div>
-      <div class="card-body" id="decisionBody"></div>
+
+  </div><!-- /col-right -->
+</div>
+
+<!-- TEAM DETAIL MODAL -->
+<div class="overlay" id="modal" onclick="closeModal(event)">
+  <div class="modal" id="modalBox">
+    <div class="modal-hd">
+      <div style="display:flex;gap:12px;align-items:flex-start;flex:1;">
+        <div class="modal-avatar" id="mAvatar"></div>
+        <div>
+          <div class="modal-name" id="mName"></div>
+          <div class="modal-role" id="mRole"></div>
+        </div>
+        <span id="mPri" class="pri" style="margin-top:2px;"></span>
+      </div>
+      <button class="modal-close" onclick="document.getElementById('modal').classList.remove('open')">✕</button>
     </div>
-    <div class="card">
-      <div class="card-head">⚠️ 리스크 / 지연</div>
-      <div class="card-body" id="riskBody"></div>
-    </div>
-    <div class="card">
-      <div class="card-head">📝 주간 브리핑</div>
-      <div class="card-body"><div class="briefing-body" id="briefingBody"></div></div>
+    <div class="modal-body">
+      <div>
+        <div class="modal-task" id="mTask"></div>
+        <div class="modal-sub" id="mSub" style="margin-top:4px;"></div>
+      </div>
+      <div class="modal-detail" id="mDetail"></div>
+      <div>
+        <div style="font-size:11px;font-weight:700;color:var(--muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:.4px;">진행 단계</div>
+        <div class="steps" id="mSteps"></div>
+      </div>
+      <div class="modal-meta-row">
+        <div class="modal-meta-item"><span>마감일</span><strong id="mDue"></strong></div>
+        <div class="modal-meta-item"><span>최근 업데이트</span><strong id="mUpdated"></strong></div>
+        <div class="modal-meta-item"><span>상태</span><strong id="mStatus"></strong></div>
+      </div>
+      <div>
+        <div style="font-size:11px;font-weight:700;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.4px;">진행률</div>
+        <div class="modal-prog-row">
+          <div class="modal-prog-bar"><div class="modal-prog-fill" id="mProgFill"></div></div>
+          <span class="modal-prog-pct" id="mProgPct"></span>
+        </div>
+      </div>
     </div>
   </div>
 </div>
 
 <script>
-const SNAP = ${dataJson};
-const NEWS_FEEDS={robot:'https://www.therobotreport.com/feed/',ai:'https://venturebeat.com/category/ai/feed/',tech:'https://feeds.feedburner.com/TechCrunch'};
-const RSS2JSON='https://api.rss2json.com/v1/api.json?rss_url=';
-let newsCache={}, currentNewsSrc='robot';
-let calYear=0, calMonth=0;
-const DAYS_KO=['일','월','화','수','목','금','토'];
+// ── INIT ──────────────────────────────────────────────────
+const D = window.DATA;
 
-document.addEventListener('DOMContentLoaded',()=>{
-  const now=new Date(); calYear=now.getFullYear(); calMonth=now.getMonth();
-  renderMetrics(); renderTasks(); renderPersons(); renderDecisions(); renderRisks(); renderBriefing(); renderCal();
-  loadNews();
+// topbar
+document.getElementById('tbCompany').textContent = D.company;
+document.getElementById('tbDate').textContent = new Date(D.today).toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'short'});
+const achPct = Math.round(D.revenue.current / D.revenue.target * 100);
+document.getElementById('tbAchieve').textContent = achPct + '%';
+document.getElementById('tbYoy').textContent = '+' + D.revenue.yoy + '%';
+
+// metric strip
+document.getElementById('mc-cur').innerHTML = D.revenue.current + '<small>억</small>';
+document.getElementById('mc-tgt').textContent = D.revenue.target;
+const gap = (D.revenue.current - D.revenue.target).toFixed(2);
+const gapEl = document.getElementById('mc-gap');
+gapEl.textContent = (gap >= 0 ? '▲ 목표 초과 +' : '▼ 목표 미달 ') + Math.abs(gap) + '억';
+gapEl.className = 'mcard-delta ' + (gap >= 0 ? 'delta-up' : 'delta-dn');
+document.getElementById('mc-ytd').innerHTML = D.revenue.ytd + '<small>억</small>';
+document.getElementById('mc-ytdtgt').textContent = D.revenue.ytdTarget;
+const ytdgap = (D.revenue.ytd - D.revenue.ytdTarget).toFixed(1);
+const ytdgapEl = document.getElementById('mc-ytdgap');
+ytdgapEl.textContent = (ytdgap >= 0 ? '▲ ' : '▼ ') + Math.abs(ytdgap) + '억';
+ytdgapEl.className = 'mcard-delta ' + (ytdgap >= 0 ? 'delta-up' : 'delta-dn');
+document.getElementById('mc-yoy').textContent = '+' + D.revenue.yoy;
+document.getElementById('mc-ach').textContent = achPct;
+const achSubEl = document.getElementById('mc-achsub');
+achSubEl.textContent = achPct >= 100 ? '▲ 목표 달성' : `▼ ${100 - achPct}%p 미달`;
+achSubEl.className = 'mcard-delta ' + (achPct >= 100 ? 'delta-up' : 'delta-dn');
+
+// ── CHART ─────────────────────────────────────────────────
+let revChart = null;
+function buildChart(key) {
+  const raw = D.revenue[key];
+  const labels  = raw.map(r => r.m);
+  const actuals = raw.map(r => r.actual);
+  const targets = raw.map(r => r.target);
+  const ctx = document.getElementById('revChart').getContext('2d');
+  if (revChart) revChart.destroy();
+  revChart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        { label:'실적', data:actuals, backgroundColor:'rgba(14,110,80,.75)', borderRadius:6, order:2 },
+        { label:'목표', data:targets, type:'line', borderColor:'#B7820C', backgroundColor:'transparent', borderWidth:2, pointBackgroundColor:'#B7820C', pointRadius:4, tension:.3, order:1 },
+      ]
+    },
+    options: {
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ position:'bottom', labels:{ font:{size:11}, boxWidth:12 } }, tooltip:{ callbacks:{ label: ctx => ` ${ctx.dataset.label}: ${ctx.parsed.y}억` } } },
+      scales:{
+        x:{ grid:{display:false}, ticks:{font:{size:11}} },
+        y:{ grid:{color:'rgba(0,0,0,.05)'}, ticks:{font:{size:11}, callback: v => v+'억'} }
+      }
+    }
+  });
+}
+buildChart('monthly');
+function switchChart(key, btn) {
+  document.querySelectorAll('.chart-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  buildChart(key);
+}
+
+// ── TEAM ──────────────────────────────────────────────────
+const stMap = { prog:{cls:'s-prog',txt:'진행중'}, review:{cls:'s-review',txt:'검토중'}, done:{cls:'s-done',txt:'완료'}, late:{cls:'s-late',txt:'⚠ 지연'} };
+const progColor = { prog:'var(--blue)', review:'var(--violet)', done:'var(--g1)', late:'var(--red)' };
+const grid = document.getElementById('teamGrid');
+D.team.forEach(m => {
+  const st = stMap[m.status] || stMap.prog;
+  const initials = m.name.slice(0,1) + m.name.slice(-1);
+  const priCls = m.priority === '높음' ? 'pri-high' : 'pri-mid';
+  const div = document.createElement('div');
+  div.className = 'tcard';
+  if (m.status === 'late') div.innerHTML += '<div class="tcard-late-stripe"></div>';
+  div.innerHTML += `
+    <div class="tcard-head">
+      <div class="tcard-avatar" style="background:${m.color}">${initials}</div>
+      <div class="tcard-info">
+        <div class="tcard-name">${m.name}</div>
+        <div class="tcard-role">${m.role}</div>
+      </div>
+      <span class="pri ${priCls}">${m.priority}</span>
+    </div>
+    <div class="tcard-task">${m.task}</div>
+    <div class="tcard-sub">${m.sub}</div>
+    <div class="prog-row">
+      <div class="prog-bar"><div class="prog-fill" style="width:${m.progress}%;background:${progColor[m.status]}"></div></div>
+      <span class="prog-pct">${m.progress}%</span>
+    </div>
+    <div class="tcard-foot">
+      <span class="status-tag ${st.cls}">${st.txt}</span>
+      <span class="tcard-due">🗓 ${m.dueLabel}</span>
+    </div>`;
+  div.onclick = () => openModal(m);
+  grid.appendChild(div);
 });
 
-function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
-
-function renderMetrics(){
-  const t=SNAP.tasks;
-  const data=[
-    {val:t.length,label:'전체 업무',sub:'등록된 업무 수',cls:'m-purple'},
-    {val:t.filter(x=>x.status==='진행중').length,label:'진행 중',sub:'현재 진행',cls:'m-orange'},
-    {val:t.filter(x=>x.status==='지연').length,label:'지연',sub:'마감 초과',cls:'m-red'},
-    {val:t.filter(x=>x.status==='확인필요'||x.person==='확인필요'||x.deadline==='확인필요').length,label:'확인 필요',sub:'누락 항목',cls:'m-yellow'},
-    {val:t.filter(x=>x.status==='완료').length,label:'완료',sub:'이번 주',cls:'m-green'},
-  ];
-  document.getElementById('metrics').innerHTML=data.map(d=>\`<div class="metric \${d.cls}"><div class="metric-val">\${d.val}</div><div class="metric-label">\${d.label}</div><div class="metric-sub">\${d.sub}</div></div>\`).join('');
-}
-
-function renderTasks(){
-  const tbody=document.getElementById('taskBody');
-  document.getElementById('taskCount').textContent='총 '+SNAP.tasks.length+'건';
-  if(!SNAP.tasks.length){tbody.innerHTML='<tr><td colspan="8"><div class="empty-state"><div class="icon">📋</div><p>업무 없음</p></div></td></tr>';return;}
-  const stMap={진행중:'tag-blue',완료:'tag-green',지연:'tag-red',대기:'tag-gray',확인필요:'tag-yellow'};
-  tbody.innerHTML=SNAP.tasks.map((t,i)=>{
-    const pct=Number(t.progress)||0;
-    const bar=\`<div class="progress-bar"><div class="progress-fill" style="width:\${pct}%;background:\${pct>=80?'var(--green)':pct>=40?'var(--blue)':'var(--orange)'}"></div></div> <span style="font-size:10px;color:var(--muted)">\${pct}%</span>\`;
-    const p=t.person==='확인필요'?\`<span class="confirm-badge">확인필요</span>\`:(t.person||'-');
-    const d=t.deadline==='확인필요'?\`<span class="confirm-badge">확인필요</span>\`:(t.deadline||'-');
-    return \`<tr><td style="color:var(--muted);font-size:11px;font-weight:700;">\${t.id||'T'+String(i+1).padStart(3,'0')}</td><td><div class="task-name">\${esc(t.name)}</div></td><td>\${p}</td><td style="font-size:12px;white-space:nowrap;">\${d}</td><td style="font-size:11px;color:var(--muted);max-width:100px;">\${esc(t.kpi||'-')}</td><td><span class="tag \${stMap[t.status]||'tag-gray'}">\${t.status||'?'}</span></td><td style="white-space:nowrap;">\${bar}</td><td><span class="src-badge">\${t.source||'?'}</span></td></tr>\`;
+// ── MODAL ─────────────────────────────────────────────────
+function openModal(m) {
+  const st = stMap[m.status];
+  document.getElementById('mAvatar').textContent = m.name.slice(0,1) + m.name.slice(-1);
+  document.getElementById('mAvatar').style.background = m.color;
+  document.getElementById('mName').textContent = m.name;
+  document.getElementById('mRole').textContent = m.role;
+  document.getElementById('mPri').textContent = m.priority;
+  document.getElementById('mPri').className = 'pri ' + (m.priority==='높음'?'pri-high':'pri-mid');
+  document.getElementById('mTask').textContent = m.task;
+  document.getElementById('mSub').textContent = m.sub;
+  document.getElementById('mDetail').textContent = m.detail;
+  document.getElementById('mDue').textContent = m.dueLabel;
+  document.getElementById('mUpdated').textContent = m.updated;
+  document.getElementById('mStatus').textContent = st.txt;
+  document.getElementById('mSteps').innerHTML = m.steps.map(s => {
+    const cls = s.done ? 'done' : s.cur ? 'cur' : 'todo';
+    const icon = s.done ? '✓' : s.cur ? '→' : '';
+    return `<div class="step ${cls}"><div class="step-circle">${icon}</div><span style="font-size:12px${s.cur?';font-weight:700;color:var(--blue)':s.done?';color:var(--muted)':''}">${s.t}</span></div>`;
   }).join('');
+  document.getElementById('mProgFill').style.cssText = `width:${m.progress}%;background:${progColor[m.status]}`;
+  document.getElementById('mProgPct').textContent = m.progress + '%';
+  document.getElementById('mProgPct').style.color = progColor[m.status];
+  document.getElementById('modal').classList.add('open');
 }
+function closeModal(e) { if(e.target===document.getElementById('modal')) document.getElementById('modal').classList.remove('open'); }
 
-function renderPersons(){
-  const card=document.getElementById('personCard'),body=document.getElementById('personBody');
-  if(!SNAP.persons.length){card.style.display='none';return;}
-  card.style.display='block';
-  body.innerHTML=SNAP.persons.map(p=>{
-    const pct=p.total?Math.round((p.done/p.total)*100):0;
-    const col=p.delayed>0?'var(--red)':pct>60?'var(--green)':'var(--blue)';
-    return \`<div class="person-row"><div style="display:flex;justify-content:space-between;"><span class="person-name">\${esc(p.name)}</span><span style="font-size:11px;color:var(--muted)">\${p.role||''}</span></div><div class="person-meta"><span>전체 \${p.total}건</span><span style="color:var(--green)">완료 \${p.done}건</span>\${p.delayed?\`<span style="color:var(--red)">지연 \${p.delayed}건</span>\`:''}</div><div class="person-bar-wrap"><div class="person-bar"><div class="person-fill" style="width:\${pct}%;background:\${col}"></div></div><span class="person-pct">\${pct}%</span></div></div>\`;
-  }).join('');
+// ── KPI ───────────────────────────────────────────────────
+function sparkPath(data, w=80, h=28) {
+  const mn = Math.min(...data), mx = Math.max(...data), rng = mx-mn||1;
+  const pts = data.map((v,i) => [i/(data.length-1)*w, h-(v-mn)/rng*h]);
+  return pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
 }
+const kpiGrid = document.getElementById('kpiGrid');
+D.kpis.forEach(k => {
+  const col = k.up ? 'var(--g1)' : 'var(--red)';
+  const path = sparkPath(k.spark);
+  const div = document.createElement('div');
+  div.className = 'kcard';
+  div.innerHTML = `
+    <div class="kcard-label">${k.label}</div>
+    <div class="kcard-val">${k.val}<span class="kcard-unit">${k.unit}</span></div>
+    <div class="kcard-delta" style="color:${col}">${k.up?'▲':'▼'} ${k.delta}</div>
+    <svg class="spark" width="80" height="28" viewBox="0 0 80 28">
+      <path d="${path}" fill="none" stroke="${col}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="${80}" cy="${(() => { const d=k.spark; const mn=Math.min(...d),mx=Math.max(...d),rng=mx-mn||1; return (28-(d[d.length-1]-mn)/rng*28).toFixed(1); })()}" r="3" fill="${col}"/>
+    </svg>`;
+  kpiGrid.appendChild(div);
+});
 
-function renderDecisions(){
-  const body=document.getElementById('decisionBody'),badge=document.getElementById('decisionBadge');
-  if(!SNAP.decisions.length){body.innerHTML='<div style="color:var(--muted);font-size:12px;text-align:center;padding:10px;">없음</div>';badge.style.display='none';return;}
-  badge.textContent=SNAP.decisions.length;badge.style.display='inline';
-  body.innerHTML=SNAP.decisions.map(d=>\`<div class="decision-item"><div class="decision-dot"></div><div style="font-size:12px">\${esc(d)}</div></div>\`).join('');
-}
+// ── WINS ──────────────────────────────────────────────────
+const toneCls = { pos:'wi-pos', info:'wi-info', violet:'wi-violet' };
+document.getElementById('winsBody').innerHTML = D.wins.map(w => `
+  <div class="win-item">
+    <div class="win-icon ${toneCls[w.tone]||'wi-pos'}">${w.icon}</div>
+    <div class="win-body">
+      <div class="win-title">${w.t}</div>
+      <div class="win-desc">${w.d}</div>
+      <div class="win-meta">
+        ${w.meta.map(m=>`<span class="win-tag">${m}</span>`).join('')}
+        <span class="win-impact">${w.impact} <span style="font-weight:400;color:var(--muted)">${w.impactLabel}</span></span>
+      </div>
+    </div>
+  </div>`).join('');
 
-function renderRisks(){
-  const body=document.getElementById('riskBody');
-  if(!SNAP.risks.length){body.innerHTML='<div style="color:var(--green);font-size:12px;text-align:center;padding:10px;">✅ 리스크 없음</div>';return;}
-  const lbl={high:'🔴 높음',medium:'🟡 중간',low:'🔵 낮음'};
-  body.innerHTML=SNAP.risks.map(r=>\`<div class="risk-item risk-\${r.level||'medium'}"><div class="risk-label">\${lbl[r.level]||r.level}</div>\${esc(r.text)}</div>\`).join('');
-}
+// ── CALENDAR ──────────────────────────────────────────────
+const DAYS = ['일','월','화','수','목','금','토'];
+let calY = 2026, calM = 4; // 0-indexed: 4 = May
 
-function renderBriefing(){
-  const el=document.getElementById('briefingBody');
-  if(!SNAP.briefing){el.style.color='var(--muted)';el.style.textAlign='center';el.textContent='브리핑 없음';return;}
-  el.style.color='var(--ink)';el.style.textAlign='left';el.textContent=SNAP.briefing;
-}
-
-// CALENDAR
-function renderCal(){
-  const now=new Date();
-  document.getElementById('calMonthLabel').textContent=calYear+'년 '+(calMonth+1)+'월';
-  const heads=document.getElementById('calDayHeads');
-  heads.innerHTML=DAYS_KO.map((d,i)=>\`<div class="cal-day-head" style="color:\${i===0?'var(--red)':i===6?'var(--blue)':'var(--muted)'}">\${d}</div>\`).join('');
-  const taskDateMap={};
-  SNAP.tasks.forEach(t=>{if(t.deadline&&t.deadline!=='확인필요'){if(!taskDateMap[t.deadline])taskDateMap[t.deadline]=[];taskDateMap[t.deadline].push(t);}});
-  const evMap={};
-  SNAP.events.forEach(ev=>{if(!evMap[ev.date])evMap[ev.date]=[];evMap[ev.date].push(ev);});
-  const first=new Date(calYear,calMonth,1),last=new Date(calYear,calMonth+1,0);
-  const startDow=first.getDay(),total=Math.ceil((startDow+last.getDate())/7)*7;
-  const cells=document.getElementById('calCells');cells.innerHTML='';
-  for(let i=0;i<total;i++){
-    const dayNum=i-startDow+1,isOther=dayNum<1||dayNum>last.getDate();
-    const dateObj=new Date(calYear,calMonth,dayNum),dateStr=dateObj.toISOString().slice(0,10);
-    const isToday=!isOther&&dateObj.toDateString()===now.toDateString();
-    const isSun=i%7===0,isSat=i%7===6;
-    let inner=\`<div class="cal-num" style="color:\${isSun?'var(--red)':isSat?'var(--blue)':'var(--ink)'}">\${isOther?'':dayNum}</div>\`;
-    if(!isOther){
-      (taskDateMap[dateStr]||[]).slice(0,2).forEach(t=>{const cls=t.status==='지연'?'ev-delay':'ev-task';inner+=\`<div class="cal-event \${cls}" title="\${esc(t.name)}">\${esc(t.person||'?')} \${esc(t.name)}</div>\`;});
-      if((taskDateMap[dateStr]||[]).length>2)inner+=\`<div style="font-size:9px;color:var(--muted)">+\${taskDateMap[dateStr].length-2}건</div>\`;
-      (evMap[dateStr]||[]).forEach(ev=>{inner+=\`<div class="cal-event \${ev.type}" title="\${esc(ev.title)}">\${esc(ev.title)}</div>\`;});
+function renderCal() {
+  document.getElementById('calLabel').textContent = calY + '년 ' + (calM+1) + '월';
+  const heads = document.getElementById('calHeads');
+  heads.innerHTML = DAYS.map((d,i) => `<div class="cal-dh" style="color:${i===0?'var(--red)':i===6?'var(--blue)':'var(--muted)'}">${d}</div>`).join('');
+  const evMap = {};
+  D.events.forEach(ev => {
+    if (!evMap[ev.date]) evMap[ev.date] = [];
+    evMap[ev.date].push(ev);
+  });
+  const first = new Date(calY, calM, 1), last = new Date(calY, calM+1, 0);
+  const start = first.getDay(), total = Math.ceil((start+last.getDate())/7)*7;
+  const cells = document.getElementById('calCells');
+  cells.innerHTML = '';
+  const todayStr = D.today;
+  for (let i=0; i<total; i++) {
+    const day = i - start + 1, isOther = day<1||day>last.getDate();
+    const d = new Date(calY, calM, day);
+    const dStr = d.toISOString().slice(0,10);
+    const isToday = dStr === todayStr;
+    const isSun = i%7===0, isSat = i%7===6;
+    const evs = evMap[dStr] || [];
+    const cell = document.createElement('div');
+    cell.className = `cal-cell${isOther?' other':''}${isToday?' today':''}`;
+    let inner = `<div class="cal-dn" style="color:${isSun?'var(--red)':isSat?'var(--blue)':'var(--ink)'}">${isOther?'':day}</div>`;
+    if (!isOther) {
+      const work = evs.filter(e=>e.type==='work');
+      const personal = evs.filter(e=>e.type==='personal');
+      [...work.slice(0,1), ...personal.slice(0,1)].forEach(ev => {
+        inner += `<div class="cal-ev ev-${ev.type}" title="${ev.time} ${ev.title}">${ev.title}</div>`;
+      });
+      const more = evs.length - (work.slice(0,1).length + personal.slice(0,1).length);
+      if (more > 0) inner += `<div class="cal-more">+${more}건</div>`;
     }
-    const cell=document.createElement('div');
-    cell.className=\`cal-cell\${isOther?' other-month':''}\${isToday?' today':''}\`;
-    cell.innerHTML=inner;cells.appendChild(cell);
+    cell.innerHTML = inner;
+    cells.appendChild(cell);
   }
 }
-function calMove(dir){calMonth+=dir;if(calMonth>11){calMonth=0;calYear++;}if(calMonth<0){calMonth=11;calYear--;}renderCal();}
-function calToday(){const n=new Date();calYear=n.getFullYear();calMonth=n.getMonth();renderCal();}
-
-// NEWS
-async function loadNews(src){
-  src=src||currentNewsSrc;
-  const body=document.getElementById('newsBody');
-  if(newsCache[src]){renderNews(newsCache[src]);return;}
-  body.innerHTML='<div class="news-loading">⏳ 뉴스 불러오는 중...</div>';
-  try{
-    const res=await fetch(RSS2JSON+encodeURIComponent(NEWS_FEEDS[src])+'&count=6');
-    const data=await res.json();
-    if(data.status==='ok'&&data.items?.length){newsCache[src]=data.items;renderNews(data.items);}
-    else throw new Error('피드 오류');
-  }catch(e){body.innerHTML=\`<div style="color:var(--red);font-size:12px;text-align:center;padding:16px;">뉴스 로드 실패<br><button onclick="loadNews('\${src}')" style="margin-top:8px;background:var(--purple-lt);border:none;border-radius:6px;padding:4px 10px;cursor:pointer;color:var(--purple);font-size:11px;font-weight:700;">다시 시도</button></div>\`;}
-}
-function switchNews(src){
-  currentNewsSrc=src;
-  document.querySelectorAll('.news-src-tab').forEach(el=>el.classList.toggle('active',el.dataset.src===src));
-  loadNews(src);
-}
-function renderNews(items){
-  const body=document.getElementById('newsBody');
-  body.innerHTML=items.slice(0,6).map(item=>{
-    const date=item.pubDate?new Date(item.pubDate).toLocaleDateString('ko-KR',{month:'short',day:'numeric'}):'';
-    const desc=stripHtml(item.description||'').slice(0,80);
-    return \`<div class="news-item"><a class="news-title" href="\${esc(item.link)}" target="_blank">\${esc(item.title)}</a><div class="news-meta"><span>\${esc(item.author||'')}</span><span>\${date}</span></div>\${desc?\`<div class="news-desc">\${esc(desc)}...</div>\`:''}</div>\`;
-  }).join('');
-}
-function stripHtml(h){const d=document.createElement('div');d.innerHTML=h;return d.textContent||'';}
-<\/script>
-</body>
-</html>`;
-
-  // Download
-  const filename = `업무현황_공유_${isoDate}.html`;
-  const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
-  const a = Object.assign(document.createElement('a'), {
-    href: URL.createObjectURL(blob),
-    download: filename
-  });
-  a.click();
-  URL.revokeObjectURL(a.href);
-
-  // 완료 토스트
-  const t = document.createElement('div');
-  t.style.cssText = 'position:fixed;bottom:24px;right:24px;background:#2fa876;color:#fff;padding:14px 20px;border-radius:12px;font-size:13px;font-weight:700;box-shadow:0 4px 20px rgba(0,0,0,.25);z-index:999;';
-  t.innerHTML = `✅ <b>${filename}</b> 저장됨<br><span style="font-size:11px;opacity:.85;font-weight:400;">파일을 이메일·메신저로 공유하세요</span>`;
-  document.body.appendChild(t);
-  setTimeout(() => t.remove(), 5000);
-}
+renderCal();
+function calMove(dir) { calM += dir; if(calM>11){calM=0;calY++;} if(calM<0){calM=11;calY--;} renderCal(); }
+function calToday() { calY=2026; calM=4; renderCal(); }
 </script>
 </body>
 </html>
