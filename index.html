@@ -168,8 +168,82 @@ body{background:var(--bg);color:var(--ink);font-family:"Segoe UI","Apple SD Goth
 .pri-high{background:var(--red-lt);color:var(--red);}
 .pri-mid {background:var(--orange-lt);color:var(--orange);}
 
-@media(max-width:1000px){.page{grid-template-columns:1fr;}.team-grid,.kpi-grid,.metric-strip{grid-template-columns:1fr 1fr;}}
-@media(max-width:600px){.metric-strip,.team-grid,.kpi-grid{grid-template-columns:1fr;}}
+/* ── RESPONSIVE ── */
+@media(max-width:1000px){
+  .page{grid-template-columns:1fr;}
+  .team-grid,.kpi-grid,.metric-strip{grid-template-columns:1fr 1fr;}
+}
+@media(max-width:600px){
+  /* topbar: compact */
+  .topbar{height:auto;min-height:48px;padding:8px 12px;flex-wrap:wrap;gap:6px;}
+  .tb-logo-mark{width:28px;height:28px;font-size:12px;}
+  .tb-name{font-size:13px;}
+  .tb-sub{display:none;}
+  .tb-sep{display:none;}
+  .tb-meta{font-size:10px;order:10;width:100%;text-align:center;padding-top:2px;}
+  .tb-tag{font-size:10px;padding:3px 8px;}
+
+  /* layout */
+  .page{padding:10px 10px;gap:10px;}
+  .col-main,.col-right{gap:10px;}
+
+  /* metrics: 2x2 grid, compact */
+  .metric-strip{grid-template-columns:1fr 1fr;gap:8px;}
+  .metric-strip .mcard:nth-child(n+5){display:none;} /* hide 5th on mobile, shows 4 */
+  .mcard{padding:12px 10px;}
+  .mcard-val{font-size:22px;}
+  .mcard-label{font-size:9px;}
+  .mcard-sub{font-size:9px;}
+  .mcard-delta{font-size:10px;}
+
+  /* chart */
+  .chart-wrap{height:180px;}
+  .chart-tab{font-size:10px;padding:3px 10px;}
+
+  /* team grid: single column */
+  .team-grid{grid-template-columns:1fr;}
+  .tcard{padding:10px;}
+  .tcard-avatar{width:30px;height:30px;font-size:12px;}
+  .tcard-name{font-size:12px;}
+  .tcard-role{font-size:9px;}
+  .tcard-task{font-size:11px;}
+  .tcard-sub{font-size:10px;margin-bottom:6px;}
+
+  /* kpi: 2 col */
+  .kpi-grid{grid-template-columns:1fr 1fr;gap:8px;}
+  .kcard{padding:10px;}
+  .kcard-val{font-size:18px;}
+  .kcard-label{font-size:9px;}
+
+  /* calendar: smaller cells */
+  .cal-cell{min-height:42px;padding:3px;}
+  .cal-dn{font-size:9px;}
+  .cal-ev{font-size:8px;padding:1px 2px;}
+
+  /* card */
+  .card-head{padding:10px 12px 8px;font-size:10px;}
+  .card-body{padding:10px 12px;}
+  .card-title{font-size:11px;}
+
+  /* wins */
+  .win-icon{width:28px;height:28px;font-size:14px;}
+  .win-title{font-size:11px;}
+  .win-desc{font-size:10px;}
+
+  /* decision */
+  .decision-box{padding:10px;}
+  .db-icon{font-size:16px;}
+  .db-title{font-size:11px;}
+  .db-body{font-size:11px;}
+
+  /* modal */
+  .modal{max-width:100%;border-radius:12px;}
+  .modal-hd{padding:14px 16px 12px;}
+  .modal-body{padding:14px 16px;}
+  .modal-avatar{width:36px;height:36px;font-size:15px;}
+  .modal-name{font-size:14px;}
+  .modal-task{font-size:13px;}
+}
 </style>
 </head>
 <body>
